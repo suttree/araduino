@@ -10,7 +10,7 @@ The register weights are now 80% lower, 19% middle and 1% highest, previously 60
 
 Ara now draws a fresh wait uniformly between 9 and 20 minutes before each attempt to sing. Each attempt still has a 50% chance of singing, so the average gap between songs is 29 minutes. Skipped attempts can make the gap longer than 20 minutes. She still sings once on startup.
 
-This revision has not been uploaded to Ara.
+Firmware from commit `6c20126` was uploaded to Ara on 1 December 2026. avrdude verified all 9540 bytes by flash readback. Physical listening to this upload remains unconfirmed.
 
 ## Occasional trills, 28 November
 
@@ -324,7 +324,7 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The current Uno firmware uses 9540 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. The 1 December revision has not been uploaded. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
+The current Uno firmware uses 9540 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. Firmware from commit `6c20126` was uploaded on 1 December 2026 and all 9540 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 
