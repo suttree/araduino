@@ -2,6 +2,12 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Random waits of 9 to 20 minutes, 1 December
+
+Ara now draws a fresh wait uniformly between 9 and 20 minutes before each attempt to sing. Each attempt still has a 50% chance of singing, so the average gap between songs is 29 minutes. Skipped attempts can make the gap longer than 20 minutes. She still sings once on startup.
+
+This revision has not been uploaded to Ara.
+
 ## Occasional trills, 28 November
 
 Each newly generated melodic phrase now has a 33% chance of allowing trills. This applies to Song, TrillSong and Cascade, including their endings. Previously, every melodic phrase planned two trill positions and could add a trilled ending. When allowed, trills keep their existing sound and placement rules. A held note can replace a planned trill, so the audible frequency can be slightly lower than 33%.
