@@ -8,7 +8,7 @@ The owner wants to keep lower and higher options while favouring the setup used 
 
 The 500-song pitch review measured a mean active melodic target of 3791 Hz. Six of 978 melodic phrases stayed entirely above 4 kHz; approximately 69% of active targets lay between 3.2 and 4.4 kHz. A separate 5000-seed check selected the lower, central and higher registers 1001, 2992 and 1007 times, approximately 20%, 60% and 20%. The regression check requires a mean between 3.5 and 4.0 kHz, at least 60% of active targets between 3.2 and 4.4 kHz and some higher accents above 5 kHz.
 
-Melody generation, base range, timing, trills, held notes, repeats and gain remain unchanged. This revision has not been uploaded. Earlier reels retain their original register weights.
+Melody generation, base range, timing, trills, held notes, repeats and gain remain unchanged. Firmware from commit `0ac7b56` was uploaded to Ara on 2 December 2026. avrdude verified all 9554 bytes by flash readback. Physical listening to this upload remains unconfirmed. Earlier reels retain their original register weights.
 
 ## All registers two semitones lower, 2 December
 
@@ -383,7 +383,7 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The current Uno firmware uses 9554 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. The latest central-register weighting has not been uploaded. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
+The current Uno firmware uses 9554 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. Firmware from commit `0ac7b56` was uploaded on 2 December 2026 and all 9554 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 
