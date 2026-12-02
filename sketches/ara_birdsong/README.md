@@ -10,6 +10,12 @@ A paired check of 500 random songs with seed `20261202` measured 978 melodic phr
 
 The random draw count is unchanged, so reusing a preview seed retains its profiles, registers, contours, rhythm, held-note choices and repeat choices. Pitch bases are lowered. Waits, singing chance and gain remain unchanged. This revision has not been uploaded to Ara.
 
+The [lower-centred comparison reel](../../output/birdsong-session-20261202-lower-centres/ara-melody-session-d9dd92881b32.mp3) replays the ten examples from the pitch review below with the revised pitch bases. It has the same 51-second length and example timestamps, so the two reels can be compared directly. The first example now spans approximately 3.2 to 4.9 kHz. The adjacent CSV records all revised pitch target ranges. Reproduce it with:
+
+```sh
+python3 tools/audio/render.py --session --seed 20261202 --output output/birdsong-session-20261202-lower-centres
+```
+
 ## Pitch review reel, 2 December
 
 The [pitch review reel](../../output/birdsong-session-20261202/ara-melody-session-55d543688d0d.mp3) contains ten fresh examples over approximately 51 seconds using the current firmware engine, 350% gain and 80%/19%/1% register weights. The melodic profile order is illustrative, with two seconds between songs. This seed selects six lower-register songs and four middle-register songs, with no highest-register songs. Five examples repeat exactly and five introduce a new second melody. The firmware settings have not changed.
