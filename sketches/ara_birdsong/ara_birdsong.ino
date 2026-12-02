@@ -11,13 +11,13 @@ constexpr unsigned long MAX_SING_ATTEMPT_INTERVAL_MS = 20UL * 60UL * 1000UL;
 constexpr uint16_t OUTPUT_GAIN_PERCENT = 350;
 // Disable the experimental noisy onset while testing physical playback.
 constexpr bool NOISY_ONSETS = false;
-// Registers +11, +13 and +15 above the original experiment, weighted 80%, 19%, 1%.
+// Registers +11, +13 and +15 above the original experiment, weighted 30%, 60%, 10%.
 constexpr uint8_t LOWER_REGISTER_SEMITONES = 11;
 constexpr uint8_t MIDDLE_REGISTER_SEMITONES = 13;
 constexpr uint8_t UPPER_REGISTER_SEMITONES = 15;
-constexpr uint8_t LOWER_REGISTER_WEIGHT = 80;
-constexpr uint8_t MIDDLE_REGISTER_WEIGHT = 19;
-constexpr uint8_t UPPER_REGISTER_WEIGHT = 1;
+constexpr uint8_t LOWER_REGISTER_WEIGHT = 30;
+constexpr uint8_t MIDDLE_REGISTER_WEIGHT = 60;
+constexpr uint8_t UPPER_REGISTER_WEIGHT = 10;
 ara::BirdVoice voice;
 unsigned long lastAttempt = 0;
 unsigned long attemptInterval = 0;

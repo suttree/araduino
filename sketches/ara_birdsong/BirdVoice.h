@@ -334,7 +334,7 @@ class BirdVoice {
   bool variableRegister = false;
   bool weightedRegisters = false, frequencyLimited = false;
   uint8_t registerChoices[3] = {11, 13, 15};
-  uint8_t registerWeights[3] = {80, 19, 1};
+  uint8_t registerWeights[3] = {30, 60, 10};
   uint8_t melodyVariant = 0;
   uint8_t recentMotifs[3] = {255, 255, 255};
   bool repeatMelody = true;

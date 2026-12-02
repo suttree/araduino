@@ -122,7 +122,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed) {
   ara::BirdVoice voice(seed);
   voice.setGainPercent(350);
   voice.setNoisyOnsets(false);
-  voice.setRegisterChoices(11, 13, 15, 80, 19, 1);
+  voice.setRegisterChoices(11, 13, 15, 30, 60, 10);
   std::vector<int16_t> samples;
   unsigned frame = 0;
   auto step = [&]() {
@@ -273,7 +273,7 @@ int main(int argc, char **argv) {
   ara::BirdVoice mixedVoice(20261122);
   mixedVoice.setGainPercent(350);
   mixedVoice.setNoisyOnsets(false);
-  mixedVoice.setRegisterChoices(11, 13, 15, 80, 19, 1);
+  mixedVoice.setRegisterChoices(11, 13, 15, 30, 60, 10);
   unsigned profilesSeen = 0;
   uint8_t recentMotifs[3] = {255, 255, 255};
   uint64_t motifsSeen = 0;
@@ -374,7 +374,7 @@ int main(int argc, char **argv) {
   unsigned favouriteContours = 0, plainSongs = 0;
   for (unsigned seed = 1; seed <= 5000; ++seed) {
     ara::BirdVoice voice(seed);
-    voice.setRegisterChoices(11, 13, 15, 80, 19, 1);
+    voice.setRegisterChoices(11, 13, 15, 30, 60, 10);
     voice.trigger(ara::BirdVoice::Song);
     const unsigned motif = voice.selectedMotif();
     if (motif == 44 || motif == 38 || motif == 27) ++favouriteContours;
@@ -387,8 +387,8 @@ int main(int argc, char **argv) {
     randomVoice.triggerRandom();
     plainSongs += randomVoice.selectedProfile() == ara::BirdVoice::Song;
   }
-  if (choices[0] < 3850 || choices[0] > 4150 || choices[1] < 800 || choices[1] > 1100
-      || choices[2] < 25 || choices[2] > 80)
+  if (choices[0] < 1350 || choices[0] > 1650 || choices[1] < 2850 || choices[1] > 3150
+      || choices[2] < 400 || choices[2] > 600)
     throw std::runtime_error("Weighted register distribution is outside its expected range");
   std::cout << "5000 register choices: " << choices[0] << ", " << choices[1] << ", " << choices[2] << "\n";
   if (favouriteContours < 1550 || favouriteContours > 1950 || plainSongs < 3100 || plainSongs > 3400)
@@ -442,7 +442,7 @@ int main(int argc, char **argv) {
   }
   std::cout << "Passed 1800 melody-pair comparisons; " << repeats << "/5000 choices repeated exactly\n";
   ara::BirdVoice centredVoice(20261202);
-  centredVoice.setRegisterChoices(11, 13, 15, 80, 19, 1);
+  centredVoice.setRegisterChoices(11, 13, 15, 30, 60, 10);
   unsigned phrases = 0, entirelyHigh = 0, nearCentre = 0, pitchUpdates = 0, highestTarget = 0;
   uint64_t pitchSum = 0;
   for (unsigned song = 0; song < 500; ++song) {
@@ -458,7 +458,7 @@ int main(int argc, char **argv) {
         ++counts[part];
         pitchSum += hz;
         ++pitchUpdates;
-        nearCentre += hz >= 2800 && hz <= 4000;
+        nearCentre += hz >= 3200 && hz <= 4400;
         highestTarget = std::max(highestTarget, hz);
       }
       for (unsigned frame = 0; frame < 64; ++frame) centredVoice.audio();
@@ -471,12 +471,12 @@ int main(int argc, char **argv) {
     }
   }
   const unsigned meanPitch = pitchSum / pitchUpdates;
-  if (meanPitch < 3200 || meanPitch > 3700 || entirelyHigh * 10 > phrases
-      || nearCentre * 100 < pitchUpdates * 60 || highestTarget < 4400)
+  if (meanPitch < 3500 || meanPitch > 4000 || entirelyHigh * 10 > phrases
+      || nearCentre * 100 < pitchUpdates * 60 || highestTarget < 5000)
     throw std::runtime_error("Melodies lost their lower centre or higher accents");
   std::cout << "Pitch review: mean " << meanPitch << " Hz, " << entirelyHigh << "/" << phrases
             << " phrases entirely above 4 kHz; " << 100.0 * nearCentre / pitchUpdates
-            << "% of active targets between 2.8 and 4.0 kHz\n";
+            << "% of active targets between 3.2 and 4.4 kHz\n";
   // Requests beyond the gain limit must clamp, rather than wrap at 8 bits.
   for (int profile = 0; profile < ara::BirdVoice::ProfileCount; ++profile) {
     ara::BirdVoice maximum(20261122), excessive(20261122);
