@@ -10,6 +10,12 @@ The 500-song check with seed `20261202` measured a mean active melodic target of
 
 Melody contours, rhythms, preferred contour weights, occasional trills, held notes, repeats, gain and song timing remain unchanged. This revision has not been uploaded to Ara.
 
+The [lower-register reel](../../output/birdsong-session-20261202-lower-registers/ara-melody-session-49d5ac0501fb.mp3) contains ten fresh examples over approximately 52 seconds. Eight use the lower register and two use the middle register. Seven repeat exactly and three have a new second melody. The first example spans approximately 3.5 to 4.8 kHz; the third, at 0:10.1, explores approximately 2.2 to 3.9 kHz. Pitch ranges and phrase details are in the adjacent CSV. The profile order is illustrative, with two seconds between songs. Reproduce it with:
+
+```sh
+python3 tools/audio/render.py --session --seed 2026120202 --output output/birdsong-session-20261202-lower-registers
+```
+
 ## Melodies centred near 3.8 kHz, 2 December
 
 The owner liked the melodic movement in the 3.8 to 5.5 kHz example but wanted fewer phrases staying entirely above 4 kHz. Melodic voices now choose an unscaled base of 1650 to 1950 Hz, previously 1850 to 2499 Hz. At the usual lower register this gives a base of approximately 3.5 to 4.1 kHz. Contours, note sweeps, bends and trills still move around that base; there is no new hard pitch ceiling. Register selection remains 80% lower, 19% middle and 1% highest. The earlier rare short-call profiles retain their existing base range.
