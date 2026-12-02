@@ -8,7 +8,7 @@ The owner liked the melodic movement in the 3.8 to 5.5 kHz example but wanted fe
 
 A paired check of 500 random songs with seed `20261202` measured 978 melodic phrases. The active-control-update mean fell from 4722 to 3891 Hz. Phrases whose active pitch targets were all above 4 kHz fell from 397 to 11, approximately 41% to 1%. The proportion of active targets between 3.2 and 4.4 kHz rose from approximately 33% to 71%. These measurements describe synthesis targets, rather than speaker recordings or a loudness-weighted pitch estimate. The regression check requires a mean between 3.6 and 4.1 kHz, fewer than 10% entirely high phrases, at least 60% of active targets within 3.2 to 4.4 kHz, and some accents above 5 kHz.
 
-The random draw count is unchanged, so reusing a preview seed retains its profiles, registers, contours, rhythm, held-note choices and repeat choices. Pitch bases are lowered. Waits, singing chance and gain remain unchanged. This revision has not been uploaded to Ara.
+The random draw count is unchanged, so reusing a preview seed retains its profiles, registers, contours, rhythm, held-note choices and repeat choices. Pitch bases are lowered. Waits, singing chance and gain remain unchanged. Firmware from commit `88fb90b` was uploaded to Ara on 2 December 2026. avrdude verified all 9554 bytes by flash readback. Physical listening to this upload remains unconfirmed.
 
 The [lower-centred comparison reel](../../output/birdsong-session-20261202-lower-centres/ara-melody-session-d9dd92881b32.mp3) replays the ten examples from the pitch review below with the revised pitch bases. It has the same 51-second length and example timestamps, so the two reels can be compared directly. The first example now spans approximately 3.2 to 4.9 kHz. The adjacent CSV records all revised pitch target ranges. Reproduce it with:
 
@@ -361,7 +361,7 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The current Uno firmware uses 9554 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. The lower-centred 2 December revision has not been uploaded. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
+The current Uno firmware uses 9554 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. Firmware from commit `88fb90b` was uploaded on 2 December 2026 and all 9554 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 
