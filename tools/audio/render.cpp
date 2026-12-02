@@ -122,7 +122,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed) {
   ara::BirdVoice voice(seed);
   voice.setGainPercent(350);
   voice.setNoisyOnsets(false);
-  voice.setRegisterChoices(11, 13, 15, 30, 60, 10);
+  voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
   std::vector<int16_t> samples;
   unsigned frame = 0;
   auto step = [&]() {
@@ -273,7 +273,7 @@ int main(int argc, char **argv) {
   ara::BirdVoice mixedVoice(20261122);
   mixedVoice.setGainPercent(350);
   mixedVoice.setNoisyOnsets(false);
-  mixedVoice.setRegisterChoices(11, 13, 15, 30, 60, 10);
+  mixedVoice.setRegisterChoices(11, 13, 15, 20, 60, 20);
   unsigned profilesSeen = 0;
   uint8_t recentMotifs[3] = {255, 255, 255};
   uint64_t motifsSeen = 0;
@@ -374,7 +374,7 @@ int main(int argc, char **argv) {
   unsigned favouriteContours = 0, plainSongs = 0;
   for (unsigned seed = 1; seed <= 5000; ++seed) {
     ara::BirdVoice voice(seed);
-    voice.setRegisterChoices(11, 13, 15, 30, 60, 10);
+    voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
     voice.trigger(ara::BirdVoice::Song);
     const unsigned motif = voice.selectedMotif();
     if (motif == 44 || motif == 38 || motif == 27) ++favouriteContours;
@@ -387,8 +387,8 @@ int main(int argc, char **argv) {
     randomVoice.triggerRandom();
     plainSongs += randomVoice.selectedProfile() == ara::BirdVoice::Song;
   }
-  if (choices[0] < 1350 || choices[0] > 1650 || choices[1] < 2850 || choices[1] > 3150
-      || choices[2] < 400 || choices[2] > 600)
+  if (choices[0] < 850 || choices[0] > 1150 || choices[1] < 2850 || choices[1] > 3150
+      || choices[2] < 850 || choices[2] > 1150)
     throw std::runtime_error("Weighted register distribution is outside its expected range");
   std::cout << "5000 register choices: " << choices[0] << ", " << choices[1] << ", " << choices[2] << "\n";
   if (favouriteContours < 1550 || favouriteContours > 1950 || plainSongs < 3100 || plainSongs > 3400)
@@ -442,7 +442,7 @@ int main(int argc, char **argv) {
   }
   std::cout << "Passed 1800 melody-pair comparisons; " << repeats << "/5000 choices repeated exactly\n";
   ara::BirdVoice centredVoice(20261202);
-  centredVoice.setRegisterChoices(11, 13, 15, 30, 60, 10);
+  centredVoice.setRegisterChoices(11, 13, 15, 20, 60, 20);
   unsigned phrases = 0, entirelyHigh = 0, nearCentre = 0, pitchUpdates = 0, highestTarget = 0;
   uint64_t pitchSum = 0;
   for (unsigned song = 0; song < 500; ++song) {

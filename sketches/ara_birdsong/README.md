@@ -4,9 +4,9 @@ This sketch experiments with shaped whistles and repeated calls on the existing 
 
 ## Favour the central register with lower and higher choices, 2 December
 
-The owner wants to keep lower and higher options while favouring the setup used by the 3.5 to 4.8 kHz example in the latest reel. Register choices remain 11, 13 and 15 semitones above the original experiment. Their weights are now 30% lower, 60% central and 10% higher. The central choice is register 13, used by that example. The example's range is not a fixed band: generated contours and gestures can extend above or below it.
+The owner wants to keep lower and higher options while favouring the setup used by the 3.5 to 4.8 kHz example in the latest reel. Register choices remain 11, 13 and 15 semitones above the original experiment. Their weights are now 20% lower, 60% central and 20% higher. The central choice is register 13, used by that example. The example's range is not a fixed band: generated contours and gestures can extend above or below it.
 
-The 500-song pitch review measured a mean active melodic target of 3720 Hz. Six of 978 melodic phrases stayed entirely above 4 kHz; approximately 68% of active targets lay between 3.2 and 4.4 kHz. A separate 5000-seed check selected the lower, central and higher registers 1530, 2957 and 513 times, approximately 30%, 60% and 10%. The regression check requires a mean between 3.5 and 4.0 kHz, at least 60% of active targets between 3.2 and 4.4 kHz and some higher accents above 5 kHz.
+The 500-song pitch review measured a mean active melodic target of 3791 Hz. Six of 978 melodic phrases stayed entirely above 4 kHz; approximately 69% of active targets lay between 3.2 and 4.4 kHz. A separate 5000-seed check selected the lower, central and higher registers 1001, 2992 and 1007 times, approximately 20%, 60% and 20%. The regression check requires a mean between 3.5 and 4.0 kHz, at least 60% of active targets between 3.2 and 4.4 kHz and some higher accents above 5 kHz.
 
 Melody generation, base range, timing, trills, held notes, repeats and gain remain unchanged. This revision has not been uploaded. Earlier reels retain their original register weights.
 
@@ -325,12 +325,12 @@ The firmware chooses one of three registers per song. These constants near the t
 constexpr uint8_t LOWER_REGISTER_SEMITONES = 11;
 constexpr uint8_t MIDDLE_REGISTER_SEMITONES = 13;
 constexpr uint8_t UPPER_REGISTER_SEMITONES = 15;
-constexpr uint8_t LOWER_REGISTER_WEIGHT = 30;
+constexpr uint8_t LOWER_REGISTER_WEIGHT = 20;
 constexpr uint8_t MIDDLE_REGISTER_WEIGHT = 60;
-constexpr uint8_t UPPER_REGISTER_WEIGHT = 10;
+constexpr uint8_t UPPER_REGISTER_WEIGHT = 20;
 ```
 
-These are now eleven, thirteen and fifteen semitones above the original experiment, two semitones below the preceding weighted register choices. Their probabilities are now 30%, 60% and 10% respectively. Ara keeps the chosen register through the whole song and every repeat. `setRegisterChoices()` accepts the three registers and their relative weights; all-zero weights fall back to equal probabilities. The supported pitch table now covers 0 through 17 semitones. Out-of-range register values clamp to 17. The older `setRegisterRange()` method remains available for an equally weighted inclusive range.
+These are now eleven, thirteen and fifteen semitones above the original experiment, two semitones below the preceding weighted register choices. Their probabilities are now 20%, 60% and 20% respectively. Ara keeps the chosen register through the whole song and every repeat. `setRegisterChoices()` accepts the three registers and their relative weights; all-zero weights fall back to equal probabilities. The supported pitch table now covers 0 through 17 semitones. Out-of-range register values clamp to 17. The older `setRegisterRange()` method remains available for an equally weighted inclusive range.
 
 Random motifs can exceed the pitch targets in the fixed auditions. The engine retains its 7000 Hz frequency limit; in the latest 200-song check it limited 831 of 191459 active control updates, approximately 0.4%. Those parts of the pitch contour flatten at the limit. This is not a claim of unlimited pitch headroom.
 
@@ -383,13 +383,13 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The current Uno firmware uses 9556 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. The latest central-register weighting has not been uploaded. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
+The current Uno firmware uses 9554 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. The latest central-register weighting has not been uploaded. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 
-The current sequence of 200 random songs at 350% gain produced 178 melody/trill songs and six short calls, and exercised 47 melodic contour variations. Fifty-one first phrases contained a held note, with 15 opening on it. Held notes are checked against the chosen repeat or new melody behavior, including both occurrences in an exact repeat. Voice and register must remain fixed through both phrases. New contours must avoid the last three; songs must finish and return to silence. The measured output peak was 213 against a bias of 244. The 7000 Hz limit was reached on 1 of 165205 active control updates.
+The current sequence of 200 random songs at 350% gain produced 178 melody/trill songs and six short calls, and exercised 47 melodic contour variations. Fifty-one first phrases contained a held note, with 15 opening on it. Held notes are checked against the chosen repeat or new melody behavior, including both occurrences in an exact repeat. Voice and register must remain fixed through both phrases. New contours must avoid the last three; songs must finish and return to silence. The measured output peak was 213 against a bias of 244. The 7000 Hz limit was reached on 72 of 165205 active control updates.
 
-A separate check of 5000 initial song choices selected registers 11, 13 and 15 respectively 1530, 2957 and 513 times, approximately 30%, 60% and 10%. The same 5000 seeds selected Song in 3213 random voice choices; 1690 initial Song contours were one of the three preferred contours. This is approximately 34%, compared with 6.25% for three of 48 equally weighted contours. Across 5000 song choices, 3020 selected exact repeats, approximately 60%. An additional 1800 melody-pair comparisons check that repeats preserve pitch, level, rhythm and held gestures at every control update, while new second melodies differ. Both phrases must finish within the existing duration limit. Further comparisons at gains of 500 and 65535 check that excessive requests clamp without wrapping.
+A separate check of 5000 initial song choices selected registers 11, 13 and 15 respectively 1001, 2992 and 1007 times, approximately 20%, 60% and 20%. The same 5000 seeds selected Song in 3213 random voice choices; 1690 initial Song contours were one of the three preferred contours. This is approximately 34%, compared with 6.25% for three of 48 equally weighted contours. Across 5000 song choices, 3020 selected exact repeats, approximately 60%. An additional 1800 melody-pair comparisons check that repeats preserve pitch, level, rhythm and held gestures at every control update, while new second melodies differ. Both phrases must finish within the existing duration limit. Further comparisons at gains of 500 and 65535 check that excessive requests clamp without wrapping.
 
 A one-off comparison against the preceding engine checked 589824 samples across all six voices at each of 100%, 125%, 150%, 175% and 200% gain. Every sample matched. Other percentage settings use a rounded fixed-point multiplier and can differ slightly. `tools/audio/check_avr_audio.py --compiler /path/to/avr-g++` compiles a sample wrapper for ATmega328P and rejects division helper calls in its assembly. This guards against the expensive arithmetic returning; it does not measure actual buffer underruns.
 
