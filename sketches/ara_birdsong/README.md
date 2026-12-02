@@ -2,6 +2,29 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Pitch review reel, 2 December
+
+The [pitch review reel](../../output/birdsong-session-20261202/ara-melody-session-55d543688d0d.mp3) contains ten fresh examples over approximately 51 seconds using the current firmware engine, 350% gain and 80%/19%/1% register weights. The melodic profile order is illustrative, with two seconds between songs. This seed selects six lower-register songs and four middle-register songs, with no highest-register songs. Five examples repeat exactly and five introduce a new second melody. The firmware settings have not changed.
+
+| Example | Start | Register | Active pitch target range |
+| --- | --- | --- | --- |
+| 1 | 0:00.0 | Middle | 3814 to 5496 Hz |
+| 2 | 0:05.1 | Lower | 4198 to 5139 Hz |
+| 3 | 0:09.7 | Lower | 4263 to 5535 Hz |
+| 4 | 0:14.7 | Lower | 3797 to 5096 Hz |
+| 5 | 0:20.2 | Lower | 4348 to 5480 Hz |
+| 6 | 0:25.9 | Lower | 3577 to 5823 Hz |
+| 7 | 0:31.3 | Middle | 3788 to 6383 Hz |
+| 8 | 0:36.3 | Lower | 4073 to 5957 Hz |
+| 9 | 0:41.2 | Middle | 3967 to 6877 Hz |
+| 10 | 0:46.8 | Middle | 4751 to 6777 Hz |
+
+These are synthesis pitch targets over both phrases, not frequencies measured from the physical speaker. The adjacent CSV also records the second phrase's start, motif and held-note details. Reproduce the reel with:
+
+```sh
+python3 tools/audio/render.py --session --seed 20261202 --output output/birdsong-session-20261202
+```
+
 ## Fewer high-register songs, 1 December
 
 The register weights are now 80% lower, 19% middle and 1% highest, previously 60%, 38% and 2%. Register pitches themselves are unchanged. Lower-register songs still contain pitch sweeps and can reach higher frequencies within a melody. Favourite contour weights, occasional trills, held notes, gain and the 60/40 melody split remain unchanged.
