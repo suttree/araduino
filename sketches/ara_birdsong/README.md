@@ -2,6 +2,14 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Melodies centred near 3.8 kHz, 2 December
+
+The owner liked the melodic movement in the 3.8 to 5.5 kHz example but wanted fewer phrases staying entirely above 4 kHz. Melodic voices now choose an unscaled base of 1650 to 1950 Hz, previously 1850 to 2499 Hz. At the usual lower register this gives a base of approximately 3.5 to 4.1 kHz. Contours, note sweeps, bends and trills still move around that base; there is no new hard pitch ceiling. Register selection remains 80% lower, 19% middle and 1% highest. The earlier rare short-call profiles retain their existing base range.
+
+A paired check of 500 random songs with seed `20261202` measured 978 melodic phrases. The active-control-update mean fell from 4722 to 3891 Hz. Phrases whose active pitch targets were all above 4 kHz fell from 397 to 11, approximately 41% to 1%. The proportion of active targets between 3.2 and 4.4 kHz rose from approximately 33% to 71%. These measurements describe synthesis targets, rather than speaker recordings or a loudness-weighted pitch estimate. The regression check requires a mean between 3.6 and 4.1 kHz, fewer than 10% entirely high phrases, at least 60% of active targets within 3.2 to 4.4 kHz, and some accents above 5 kHz.
+
+The random draw count is unchanged, so reusing a preview seed retains its profiles, registers, contours, rhythm, held-note choices and repeat choices. Pitch bases are lowered. Waits, singing chance and gain remain unchanged. This revision has not been uploaded to Ara.
+
 ## Pitch review reel, 2 December
 
 The [pitch review reel](../../output/birdsong-session-20261202/ara-melody-session-55d543688d0d.mp3) contains ten fresh examples over approximately 51 seconds using the current firmware engine, 350% gain and 80%/19%/1% register weights. The melodic profile order is illustrative, with two seconds between songs. This seed selects six lower-register songs and four middle-register songs, with no highest-register songs. Five examples repeat exactly and five introduce a new second melody. The firmware settings have not changed.
@@ -347,11 +355,11 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The current Uno firmware uses 9540 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. Firmware from commit `6c20126` was uploaded on 1 December 2026 and all 9540 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
+The current Uno firmware uses 9554 bytes of flash and 928 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. The lower-centred 2 December revision has not been uploaded. Sustained runtime timing remains unmeasured. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 
-The current sequence of 200 random songs at 350% gain produced 178 melody/trill songs and six short calls, and exercised 47 melodic contour variations. Fifty-one first phrases contained a held note, with 15 opening on it. Held notes are checked against the chosen repeat or new melody behavior, including both occurrences in an exact repeat. Voice and register must remain fixed through both phrases. New contours must avoid the last three; songs must finish and return to silence. The measured output peak was 213 against a bias of 244. The 7000 Hz limit was reached on 130 of 165205 active control updates.
+The current sequence of 200 random songs at 350% gain produced 178 melody/trill songs and six short calls, and exercised 47 melodic contour variations. Fifty-one first phrases contained a held note, with 15 opening on it. Held notes are checked against the chosen repeat or new melody behavior, including both occurrences in an exact repeat. Voice and register must remain fixed through both phrases. New contours must avoid the last three; songs must finish and return to silence. The measured output peak was 213 against a bias of 244. The 7000 Hz limit was reached on 72 of 165205 active control updates.
 
 A separate check of 5000 initial song choices selected registers 13, 15 and 17 respectively 3993, 960 and 47 times, approximately 80%, 19% and 1%. The same 5000 seeds selected Song in 3213 random voice choices; 1690 initial Song contours were one of the three preferred contours. This is approximately 34%, compared with 6.25% for three of 48 equally weighted contours. Across 5000 song choices, 3020 selected exact repeats, approximately 60%. An additional 1800 melody-pair comparisons check that repeats preserve pitch, level, rhythm and held gestures at every control update, while new second melodies differ. Both phrases must finish within the existing duration limit. Further comparisons at gains of 500 and 65535 check that excessive requests clamp without wrapping.
 

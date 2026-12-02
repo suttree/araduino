@@ -441,6 +441,42 @@ int main(int argc, char **argv) {
     }
   }
   std::cout << "Passed 1800 melody-pair comparisons; " << repeats << "/5000 choices repeated exactly\n";
+  ara::BirdVoice centredVoice(20261202);
+  centredVoice.setRegisterChoices(13, 15, 17, 80, 19, 1);
+  unsigned phrases = 0, entirelyHigh = 0, nearCentre = 0, pitchUpdates = 0, highestTarget = 0;
+  uint64_t pitchSum = 0;
+  for (unsigned song = 0; song < 500; ++song) {
+    centredVoice.triggerRandom();
+    const bool melodic = centredVoice.selectedProfile() >= ara::BirdVoice::Song;
+    unsigned minima[2] = {7000, 7000}, counts[2] = {};
+    for (unsigned tick = 0; centredVoice.busy() && tick < 12 * 256; ++tick) {
+      const unsigned part = centredVoice.currentRendition() - 1;
+      centredVoice.control();
+      if (melodic && centredVoice.targetLevelQ8()) {
+        const unsigned hz = centredVoice.targetFrequencyHz();
+        minima[part] = std::min(minima[part], hz);
+        ++counts[part];
+        pitchSum += hz;
+        ++pitchUpdates;
+        nearCentre += hz >= 3200 && hz <= 4400;
+        highestTarget = std::max(highestTarget, hz);
+      }
+      for (unsigned frame = 0; frame < 64; ++frame) centredVoice.audio();
+    }
+    if (centredVoice.busy()) throw std::runtime_error("Pitch review song did not finish");
+    if (melodic) for (unsigned part = 0; part < 2; ++part) {
+      if (!counts[part]) throw std::runtime_error("Pitch review missed a phrase");
+      ++phrases;
+      entirelyHigh += minima[part] > 4000;
+    }
+  }
+  const unsigned meanPitch = pitchSum / pitchUpdates;
+  if (meanPitch < 3600 || meanPitch > 4100 || entirelyHigh * 10 > phrases
+      || nearCentre * 100 < pitchUpdates * 60 || highestTarget < 5000)
+    throw std::runtime_error("Melodies lost their lower centre or higher accents");
+  std::cout << "Pitch review: mean " << meanPitch << " Hz, " << entirelyHigh << "/" << phrases
+            << " phrases entirely above 4 kHz; " << 100.0 * nearCentre / pitchUpdates
+            << "% of active targets between 3.2 and 4.4 kHz\n";
   // Requests beyond the gain limit must clamp, rather than wrap at 8 bits.
   for (int profile = 0; profile < ara::BirdVoice::ProfileCount; ++profile) {
     ara::BirdVoice maximum(20261122), excessive(20261122);
