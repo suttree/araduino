@@ -138,7 +138,7 @@ class BirdVoice {
     const uint8_t secondTrill = profile >= Song ? (firstTrill + 2 + pick(count - 2)) % count : 0;
     uint8_t groupRemaining = profile >= Song ? 1 + pick(4) : 1;
     const uint8_t cascadeStep = profile >= Song ? 70 + pick(61) : 100;
-    // Lower-register melodic centres sit near 3.8 kHz, with room for higher accents.
+    // Lower-register melodic centres sit near 3.4 kHz, with room for higher accents.
     const int base = profile >= Song ? 1650 + pick(301) : 1850 + pick(650);
     for (uint8_t i = 0; i < count; ++i) {
       Syllable &s = motif[i];
@@ -333,7 +333,7 @@ class BirdVoice {
   uint8_t minimumSemitones = 8, maximumSemitones = 11, selectedSemitones = 11;
   bool variableRegister = false;
   bool weightedRegisters = false, frequencyLimited = false;
-  uint8_t registerChoices[3] = {13, 15, 17};
+  uint8_t registerChoices[3] = {11, 13, 15};
   uint8_t registerWeights[3] = {80, 19, 1};
   uint8_t melodyVariant = 0;
   uint8_t recentMotifs[3] = {255, 255, 255};
