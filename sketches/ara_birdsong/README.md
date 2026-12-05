@@ -2,6 +2,18 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Less regular intervals and more trills, 5 December audition
+
+The owner liked the motif approach on Ara but found some melodies too cute and missed the trills. The [revised 49-second audition](../../output/birdsong-motifs-20261205-trills/ara-motif-session-bd5feb2d6ca7.mp3) keeps the repeated cells and answering phrases. It replaces the intervals near a musical scale with uneven ratios and small pitch deviations chosen once for each cell note. The revised contours use more returns and skips. The repeat copies those pitches, so the cell remains recognisable.
+
+The answer now shifts the cell's second occurrence by a small amount instead of replacing its intervals with a descent to a long home note. Its final note retains the cell's pitch and trill. Song and Cascade cells now have a 65% trill chance, previously 33%. TrillSong still guarantees a trill. Each trill lasts 86 to 118 control ticks, approximately 0.34 to 0.46 seconds, previously 65 to 89 ticks. The final note gains another 12 ticks in the answer. Bends are slightly deeper. Gain, register choices and singing schedule are unchanged.
+
+The 300-song checks passed with 233 trilled songs and an output peak of 192 out of 244 PWM units. They also check that the answer preserves the phrase's trill choice. The existing engine's regression checks passed. The Uno build uses 10402 bytes of flash and 931 bytes of static RAM. This revision has not been uploaded. Ara still has the preceding motif composer described below.
+
+```sh
+python3 tools/audio/render.py --motifs --seed 20261205 --output output/birdsong-motifs-20261205-trills
+```
+
 ## Motif composer, 5 December
 
 The [45-second audition](../../output/birdsong-motifs-20261205/ara-motif-session-8be9496ea871.mp3) tries a different way of composing. Each song builds a cell of two, three or four notes and repeats its pitches, rhythm and trill placement. The repeat changes its final pitch slightly. A second phrase recalls the opening and changes the ending to settle on a home pitch. Five interval ratios around that home pitch replace the existing contour offsets. Smaller note bends leave the intervals easier to hear. The oscillator, trill synthesis, 350% gain and register choices are shared with the existing engine.
@@ -15,6 +27,8 @@ The ten examples illustrate the approach rather than its normal profile probabil
 ```sh
 python3 tools/audio/render.py --motifs --seed 20261205
 ```
+
+The preceding command describes the original audition at commit `9638a71`. Current source produces the revised composer above. The saved recordings preserve both auditions.
 
 The renderer checks 300 experimental songs across all three registers for completion, related openings, home endings, pitch range, unclipped output and restart. These checks passed with 174 trilled songs and a peak of 192 out of 244 PWM units. The existing engine's regression checks also passed. Desktop rendering cannot establish how the new composition will sound through Ara's speaker.
 
@@ -399,7 +413,7 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The current Uno firmware enables the motif composer and uses 10456 bytes of flash and 931 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. It was uploaded on 5 December 2026 and all 10456 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. The motif checks are recorded in the 5 December section above. The existing engine remains available for comparison and passes the regression checks below. Earlier verified uploads are recorded in the dated sections above.
+The installed Uno firmware enables the first motif composer and uses 10456 bytes of flash and 931 bytes of static RAM with the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. It was uploaded on 5 December 2026 and all 10456 bytes were verified by flash readback. The owner subsequently confirmed liking the new approach on Ara and requested the revision above. The revised source builds to 10402 bytes of flash with the same static RAM use and has not been uploaded. Sustained runtime timing remains unmeasured. The motif checks are recorded in the 5 December sections above. The existing engine remains available for comparison and passes the regression checks below. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 

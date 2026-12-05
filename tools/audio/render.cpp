@@ -129,8 +129,9 @@ void checkMotifComposer() {
     const uint8_t pitch = 11 + 2 * (seed % 3);
     voice.setRegisterRange(pitch, pitch);
     voice.trigger(static_cast<ara::BirdVoice::Profile>(ara::BirdVoice::Song + seed % 3));
-    trilled += voice.phraseHasTrills();
-    unsigned openings[2] = {}, finalPitch = 0, parts = 0;
+    const bool hasTrills = voice.phraseHasTrills();
+    trilled += hasTrills;
+    unsigned openings[2] = {}, parts = 0;
     for (unsigned tick = 0; voice.busy() && tick < 12 * 256; ++tick) {
       const unsigned part = voice.currentRendition() - 1;
       if (part > 1) throw std::runtime_error("Motif composer added a third phrase");
@@ -138,10 +139,9 @@ void checkMotifComposer() {
       voice.control();
       if (voice.targetLevelQ8()) {
         const unsigned hz = voice.targetFrequencyHz();
-        if (voice.pitchWasLimited() || hz < 2400 || hz > 6400)
+        if (voice.pitchWasLimited() || hz < 2200 || hz > 6400)
           throw std::runtime_error("Motif composer exceeded its audition pitch range");
         if (!openings[part]) openings[part] = hz;
-        finalPitch = hz;
       }
       for (unsigned frame = 0; frame < 64; ++frame) {
         const int magnitude = std::abs(int(voice.audio()));
@@ -153,16 +153,16 @@ void checkMotifComposer() {
       throw std::runtime_error("Motif song did not complete two phrases cleanly");
     if (!openings[0] || openings[0] != openings[1])
       throw std::runtime_error("Answer did not recall the opening pitch");
-    if (finalPitch < 3100 || finalPitch > 4500)
-      throw std::runtime_error("Answer did not settle in the home register");
+    if (voice.phraseHasTrills() != hasTrills)
+      throw std::runtime_error("Answer lost the motif's trills");
     voice.trigger(ara::BirdVoice::TrillSong);
     if (!voice.busy() || !voice.phraseHasTrills())
       throw std::runtime_error("Motif voice could not restart with trills");
   }
-  if (trilled < 130 || trilled > 190 || peak < 128)
+  if (trilled < 200 || trilled > 260 || peak < 128)
     throw std::runtime_error("Motif audition lost its trill mix or gain");
   std::cout << "Passed 300 motif songs across three registers: completion, related openings, "
-               "home endings, pitch range, unclipped output and restart; "
+               "pitch range, unclipped output and restart; "
             << trilled << " trilled songs, peak " << peak << "/244\n";
 }
 

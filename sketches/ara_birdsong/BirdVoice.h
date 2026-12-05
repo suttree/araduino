@@ -363,11 +363,11 @@ class BirdVoice {
   bool active = false;
   void composeMotif(bool answer) {
     // A small pitch vocabulary and a rhythmic cell shared across the whole song.
-    // Ratios describe intervals around home, rather than unrelated Hz offsets.
-    static const uint16_t ratios[] ARA_FLASH = {891, 1000, 1122, 1189, 1335};
+    // Uneven intervals avoid a fixed musical scale while preserving each cell.
+    static const uint16_t ratios[] ARA_FLASH = {908, 1000, 1081, 1217, 1309};
     static const uint8_t cells[][4] ARA_FLASH = {
-      {1, 2, 3, 2}, {2, 1, 3, 2}, {1, 3, 2, 1}, {3, 2, 1, 2},
-      {1, 2, 1, 0}, {2, 3, 4, 2}, {3, 1, 2, 1}, {1, 0, 2, 1}
+      {1, 3, 1, 2}, {2, 0, 2, 1}, {1, 4, 2, 3}, {3, 1, 3, 0},
+      {1, 2, 0, 2}, {2, 4, 1, 3}, {3, 0, 2, 1}, {1, 0, 3, 2}
     };
     heldSyllable = 255;
     if (!answer) {
@@ -377,7 +377,7 @@ class BirdVoice {
       count = cellLength * 2;
       const uint8_t pulse = 21 + pick(10);
       const uint8_t shape = pick(3);
-      const bool trill = mode == TrillSong || pick(100) < 33;
+      const bool trill = mode == TrillSong || pick(100) < 65;
       const uint8_t ornament = pick(cellLength);
       phraseBreath = 45 + pick(31);
       for (uint8_t i = 0; i < cellLength; ++i) {
@@ -388,18 +388,19 @@ class BirdVoice {
         const uint8_t degree = cells[melodyVariant][i];
         const uint16_t ratio = ratios[degree];
 #endif
-        const int16_t pitch = int32_t(motifRoot) * ratio / 1000;
+        // Draw once per cell note, then copy it exactly into the repeat.
+        const int16_t pitch = int32_t(motifRoot) * ratio / 1000 + int16_t(pick(45)) - 22;
         Syllable &s = motif[i];
         s.start = pitch + (shape == 0 ? -45 : shape == 1 ? 35 : -15);
         s.end = pitch + (shape == 0 ? 20 : shape == 1 ? -35 : 15);
-        s.bend = shape == 2 ? 65 : 18;
+        s.bend = shape == 2 ? 90 : 55;
         // Repeat the rhythm with the notes. Cells can have two, three or four notes.
         s.ticks = pulse + (i == cellLength - 1 ? pulse / 2 : 0);
         s.gap = i == cellLength - 1 ? 24 + pick(13) : 5;
         s.level = i == 0 ? 112 : 102;
         s.trill = trill && i == ornament;
         s.trillRate = 20 + pick(7);
-        if (s.trill) s.ticks = 65 + pick(25);
+        if (s.trill) s.ticks = 86 + pick(33);
         s.tailStyle = 0;
         motif[i + cellLength] = s;
       }
@@ -408,25 +409,20 @@ class BirdVoice {
       motif[count - 1].end += 45;
       motif[count - 1].gap = 8;
     } else {
-      // Recall the opening, then answer it by returning to the same home pitch.
+      // Recall the opening and keep the cell's intervals in a gently shifted answer.
+      // Avoid replacing every ending with the same long home note.
       const uint8_t cellLength = count / 2;
+      const int16_t answerShift = int16_t(pick(81)) - 60;
       for (uint8_t i = 0; i < count; ++i) {
         motif[i].level -= 6;
         if (i >= cellLength) {
-          const int16_t target = i == count - 1 ? motifRoot
-              : motifRoot + (int16_t(count - 1 - i) * 70);
-          const int16_t shift = target - motif[i].end;
-          motif[i].start += shift;
-          motif[i].end = target;
+          motif[i].start += answerShift;
+          motif[i].end += answerShift;
         }
       }
       Syllable &last = motif[count - 1];
-      last.start = motifRoot + 15;
-      last.end = motifRoot;
-      last.bend = 8;
-      last.trill = false;
-      last.ticks = 65;
-      last.tailStyle = 2;
+      last.ticks += 12;
+      last.tailStyle = last.trill ? 0 : 2;
     }
   }
   uint8_t motifWeight(Profile profile, uint8_t variant) const {
