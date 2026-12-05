@@ -16,10 +16,11 @@ group.add_argument('--variations', action='store_true', help='Audition alternati
 group.add_argument('--songs', action='store_true', help='Audition longer songs and trills at 400% gain')
 group.add_argument('--registers', action='store_true', help='Compare current songs at higher pitches, with fixed phrasing')
 group.add_argument('--session', action='store_true', help='Showcase ten melodies at the agreed register settings and 350% gain')
+group.add_argument('--motifs', action='store_true', help='Audition the experimental motif composer without changing the sketch')
 args = parser.parse_args()
-if args.seed is not None and (not args.session or not 0 <= args.seed <= 0xffffffff):
-    parser.error('--seed requires --session and a value from 0 through 4294967295')
-default = ('output/birdsong-session-20261124' if args.session else 'output/birdsong-registers' if args.registers else 'output/birdsong-songs' if args.songs
+if args.seed is not None and (not (args.session or args.motifs) or not 0 <= args.seed <= 0xffffffff):
+    parser.error('--seed requires --session or --motifs and a value from 0 through 4294967295')
+default = ('output/birdsong-motifs-20261205' if args.motifs else 'output/birdsong-session-20261124' if args.session else 'output/birdsong-registers' if args.registers else 'output/birdsong-songs' if args.songs
            else 'output/birdsong-shapes' if args.variations else 'output/birdsong')
 output = (args.output or ROOT / default).resolve()
 output.mkdir(parents=True, exist_ok=True)
@@ -36,9 +37,9 @@ with tempfile.TemporaryDirectory(prefix='ara-audio-') as temporary:
                     '-fsanitize=undefined,address', '-I', str(build),
                     '-I', str(ROOT / 'sketches/libraries/Mozzi'),
                     str(ROOT / 'tools/audio/render.cpp'), '-o', str(executable)], check=True)
-    mode = (['--session'] if args.session else ['--registers'] if args.registers else ['--songs'] if args.songs
+    mode = (['--motifs'] if args.motifs else ['--session'] if args.session else ['--registers'] if args.registers else ['--songs'] if args.songs
             else ['--variations'] if args.variations else [])
-    if args.session and args.seed is not None:
+    if (args.session or args.motifs) and args.seed is not None:
         mode.append(str(args.seed))
     subprocess.run([str(executable), str(output)] + mode, check=True)
 
@@ -47,10 +48,10 @@ if shutil.which('ffmpeg'):
         subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
                         '-i', str(source), '-ar', '44100', '-codec:a', 'libmp3lame',
                         '-b:a', '128k', str(source.with_suffix('.mp3'))], check=True)
-    if args.session:
-        source = output / 'ara-melody-session.mp3'
+    if args.session or args.motifs:
+        source = output / ('ara-motif-session.mp3' if args.motifs else 'ara-melody-session.mp3')
         digest = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
-        destination = output / f'ara-melody-session-{digest}.mp3'
+        destination = output / f'{source.stem}-{digest}.mp3'
         shutil.copyfile(source, destination)
         print(destination)
         raise SystemExit(0)

@@ -118,8 +118,57 @@ void renderRegisterPreviews(const std::string &directory) {
   if (!report) throw std::runtime_error("Could not write register pitch report");
 }
 
-void renderMelodySession(const std::string &directory, uint32_t seed) {
+void checkMotifComposer() {
+  unsigned trilled = 0;
+  int peak = 0;
+  for (unsigned seed = 1; seed <= 300; ++seed) {
+    ara::BirdVoice voice(seed);
+    voice.setMotifComposition(true);
+    voice.setNoisyOnsets(false);
+    voice.setGainPercent(350);
+    const uint8_t pitch = 11 + 2 * (seed % 3);
+    voice.setRegisterRange(pitch, pitch);
+    voice.trigger(static_cast<ara::BirdVoice::Profile>(ara::BirdVoice::Song + seed % 3));
+    trilled += voice.phraseHasTrills();
+    unsigned openings[2] = {}, finalPitch = 0, parts = 0;
+    for (unsigned tick = 0; voice.busy() && tick < 12 * 256; ++tick) {
+      const unsigned part = voice.currentRendition() - 1;
+      if (part > 1) throw std::runtime_error("Motif composer added a third phrase");
+      parts |= 1u << part;
+      voice.control();
+      if (voice.targetLevelQ8()) {
+        const unsigned hz = voice.targetFrequencyHz();
+        if (voice.pitchWasLimited() || hz < 2400 || hz > 6400)
+          throw std::runtime_error("Motif composer exceeded its audition pitch range");
+        if (!openings[part]) openings[part] = hz;
+        finalPitch = hz;
+      }
+      for (unsigned frame = 0; frame < 64; ++frame) {
+        const int magnitude = std::abs(int(voice.audio()));
+        peak = std::max(peak, magnitude);
+        if (magnitude >= 240) throw std::runtime_error("Motif audition clipped");
+      }
+    }
+    if (voice.busy() || voice.audio() != 0 || parts != 3)
+      throw std::runtime_error("Motif song did not complete two phrases cleanly");
+    if (!openings[0] || openings[0] != openings[1])
+      throw std::runtime_error("Answer did not recall the opening pitch");
+    if (finalPitch < 3100 || finalPitch > 4500)
+      throw std::runtime_error("Answer did not settle in the home register");
+    voice.trigger(ara::BirdVoice::TrillSong);
+    if (!voice.busy() || !voice.phraseHasTrills())
+      throw std::runtime_error("Motif voice could not restart with trills");
+  }
+  if (trilled < 130 || trilled > 190 || peak < 128)
+    throw std::runtime_error("Motif audition lost its trill mix or gain");
+  std::cout << "Passed 300 motif songs across three registers: completion, related openings, "
+               "home endings, pitch range, unclipped output and restart; "
+            << trilled << " trilled songs, peak " << peak << "/244\n";
+}
+
+void renderMelodySession(const std::string &directory, uint32_t seed, bool motifs = false) {
   ara::BirdVoice voice(seed);
+  voice.setMotifComposition(motifs);
   voice.setGainPercent(350);
   voice.setNoisyOnsets(false);
   voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
@@ -132,7 +181,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed) {
     samples.push_back(sample * 128);
     ++frame;
   };
-  std::ofstream report(directory + "/melody-session.csv");
+  std::ofstream report(directory + (motifs ? "/motif-session.csv" : "/melody-session.csv"));
   report << "song,start_seconds,duration_seconds,profile,motif,register,max_rendition,seed,held_start_seconds,held_duration_seconds,repeats_melody,second_start_seconds,second_motif,min_hz,max_hz\n";
   // Showcase the melodic repertoire; this order is illustrative, not a random-frequency sample.
   const ara::BirdVoice::Profile examples[] = {ara::BirdVoice::Song, ara::BirdVoice::TrillSong,
@@ -173,7 +222,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed) {
   }
   for (unsigned tail = 0; tail < 16384; ++tail) step();
   if (voice.audio() != 0 || !report) throw std::runtime_error("Demo did not finish cleanly");
-  wav(directory + "/ara-melody-session.wav", samples);
+  wav(directory + (motifs ? "/ara-motif-session.wav" : "/ara-melody-session.wav"), samples);
   std::cout << "Rendered ten melody and trill examples, " << double(frame) / 16384 << " seconds\n";
 }
 
@@ -184,8 +233,10 @@ int main(int argc, char **argv) {
   const bool songs = argc == 3 && std::string(argv[2]) == "--songs";
   const bool registers = argc == 3 && std::string(argv[2]) == "--registers";
   const bool session = argc >= 3 && std::string(argv[2]) == "--session";
-  if (argc == 4 && !session) return 2;
-  if (session) renderMelodySession(directory, argc == 4 ? std::stoul(argv[3]) : 20261124);
+  const bool motifs = argc >= 3 && std::string(argv[2]) == "--motifs";
+  if (argc == 4 && !session && !motifs) return 2;
+  if (motifs) checkMotifComposer();
+  if (session || motifs) renderMelodySession(directory, argc == 4 ? std::stoul(argv[3]) : 20261124, motifs);
   else if (registers) renderRegisterPreviews(directory);
   else if (songs) renderSongPreviews(directory);
   else {

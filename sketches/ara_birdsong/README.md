@@ -2,6 +2,20 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Motif composer audition, 5 December
+
+The [45-second audition](../../output/birdsong-motifs-20261205/ara-motif-session-8be9496ea871.mp3) tries a different way of composing. Each song builds a cell of two, three or four notes and repeats its pitches, rhythm and trill placement. The repeat changes its final pitch slightly. A second phrase recalls the opening and changes the ending to settle on a home pitch. Five interval ratios around that home pitch replace the existing contour offsets. Smaller note bends leave the intervals easier to hear. The oscillator, trill synthesis, 350% gain and register choices are shared with the existing engine.
+
+TrillSong examples always include a trill in their cell. Song and Cascade cells have a 33% chance. A trill repeats with its cell. This audition uses the same composer for all three profiles, with TrillSong selecting the guaranteed ornament. It does not reproduce Cascade's old descending contour. The new composer replaces the existing held-note choices with a steady, fading final note of approximately 0.25 seconds.
+
+This is an opt-in experiment through `setMotifComposition(true)`. The sketch does not enable it, and no firmware was uploaded. The ten examples illustrate the approach rather than its normal profile probabilities. The adjacent CSV records song starts and pitch ranges. Reproduce the audition with:
+
+```sh
+python3 tools/audio/render.py --motifs --seed 20261205
+```
+
+The renderer checks 300 experimental songs across all three registers for completion, related openings, home endings, pitch range, unclipped output and restart. These checks passed with 174 trilled songs and a peak of 192 out of 244 PWM units. The existing engine's regression checks also passed. Desktop rendering cannot establish how the new composition will sound through Ara's speaker.
+
 ## Favour the central register with lower and higher choices, 2 December
 
 The owner wants to keep lower and higher options while favouring the setup used by the 3.5 to 4.8 kHz example in the latest reel. Register choices remain 11, 13 and 15 semitones above the original experiment. Their weights are now 20% lower, 60% central and 20% higher. The central choice is register 13, used by that example. The example's range is not a fixed band: generated contours and gestures can extend above or below it.

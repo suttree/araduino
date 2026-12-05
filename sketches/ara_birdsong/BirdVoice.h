@@ -30,6 +30,8 @@ class BirdVoice {
   }
   bool startsWithLongNote() const { return heldSyllable == 0; }
   void setNoisyOnsets(bool enabled) { noisyOnsets = enabled; }
+  // Audition only. The sketch keeps the existing composer until explicitly enabled.
+  void setMotifComposition(bool enabled) { motifComposition = enabled; }
   void setGainPercent(uint16_t percent) {
     // Uno PWM accepts almost nine bits, wider than the oscillator's table.
     if (percent > 500) percent = 500;
@@ -78,6 +80,7 @@ class BirdVoice {
   void trigger(Profile profile) {
     if (active) return;
     repeatMelody = pick(5) < 3;
+    if (motifComposition && profile >= Song) repeatMelody = false;
     beginPhrase(profile, false);
   }
  private:
@@ -103,6 +106,13 @@ class BirdVoice {
 #endif
     }
     mode = profile;
+    if (motifComposition && profile >= Song) {
+      composeMotif(second);
+      index = second ? count : 0;
+      age = 0;
+      active = true;
+      return;
+    }
     const bool allowTrills = profile >= Song && pick(100) < 33;
     heldSyllable = 255;
     count = profile >= Song ? 6 + pick(3) : profile == Soft ? 4 : 5;
@@ -338,6 +348,8 @@ class BirdVoice {
   uint8_t melodyVariant = 0;
   uint8_t recentMotifs[3] = {255, 255, 255};
   bool repeatMelody = true;
+  bool motifComposition = false;
+  int16_t motifRoot = 1800;
   uint8_t endingStyle = 0, phraseBreath = 55;
   uint8_t heldSyllable = 255, heldTicks = 128;
   int8_t heldDrift = 0, heldBend = 0;
@@ -349,6 +361,74 @@ class BirdVoice {
   uint16_t age = 0;
   Profile mode = Soft;
   bool active = false;
+  void composeMotif(bool answer) {
+    // A small pitch vocabulary and a rhythmic cell shared across the whole song.
+    // Ratios describe intervals around home, rather than unrelated Hz offsets.
+    static const uint16_t ratios[] ARA_FLASH = {891, 1000, 1122, 1189, 1335};
+    static const uint8_t cells[][4] ARA_FLASH = {
+      {1, 2, 3, 2}, {2, 1, 3, 2}, {1, 3, 2, 1}, {3, 2, 1, 2},
+      {1, 2, 1, 0}, {2, 3, 4, 2}, {3, 1, 2, 1}, {1, 0, 2, 1}
+    };
+    heldSyllable = 255;
+    if (!answer) {
+      melodyVariant = pick(8);
+      motifRoot = 1650 + pick(221);
+      const uint8_t cellLength = 2 + pick(3);
+      count = cellLength * 2;
+      const uint8_t pulse = 21 + pick(10);
+      const uint8_t shape = pick(3);
+      const bool trill = mode == TrillSong || pick(100) < 33;
+      const uint8_t ornament = pick(cellLength);
+      phraseBreath = 45 + pick(31);
+      for (uint8_t i = 0; i < cellLength; ++i) {
+#ifdef __AVR__
+        const uint8_t degree = pgm_read_byte(&cells[melodyVariant][i]);
+        const uint16_t ratio = pgm_read_word(&ratios[degree]);
+#else
+        const uint8_t degree = cells[melodyVariant][i];
+        const uint16_t ratio = ratios[degree];
+#endif
+        const int16_t pitch = int32_t(motifRoot) * ratio / 1000;
+        Syllable &s = motif[i];
+        s.start = pitch + (shape == 0 ? -45 : shape == 1 ? 35 : -15);
+        s.end = pitch + (shape == 0 ? 20 : shape == 1 ? -35 : 15);
+        s.bend = shape == 2 ? 65 : 18;
+        // Repeat the rhythm with the notes. Cells can have two, three or four notes.
+        s.ticks = pulse + (i == cellLength - 1 ? pulse / 2 : 0);
+        s.gap = i == cellLength - 1 ? 24 + pick(13) : 5;
+        s.level = i == 0 ? 112 : 102;
+        s.trill = trill && i == ornament;
+        s.trillRate = 20 + pick(7);
+        if (s.trill) s.ticks = 65 + pick(25);
+        s.tailStyle = 0;
+        motif[i + cellLength] = s;
+      }
+      // The repeat changes only its last landing, preserving the recognisable cell.
+      motif[count - 1].start += 45;
+      motif[count - 1].end += 45;
+      motif[count - 1].gap = 8;
+    } else {
+      // Recall the opening, then answer it by returning to the same home pitch.
+      const uint8_t cellLength = count / 2;
+      for (uint8_t i = 0; i < count; ++i) {
+        motif[i].level -= 6;
+        if (i >= cellLength) {
+          const int16_t target = i == count - 1 ? motifRoot
+              : motifRoot + (int16_t(count - 1 - i) * 70);
+          const int16_t shift = target - motif[i].end;
+          motif[i].start += shift;
+          motif[i].end = target;
+        }
+      }
+      Syllable &last = motif[count - 1];
+      last.start = motifRoot + 15;
+      last.end = motifRoot;
+      last.bend = 8;
+      last.trill = false;
+      last.ticks = 65;
+      last.tailStyle = 2;
+    }
+  }
   uint8_t motifWeight(Profile profile, uint8_t variant) const {
     if (variant == recentMotifs[0] || variant == recentMotifs[1] || variant == recentMotifs[2]) return 0;
     return profile == Song && (variant == 44 || variant == 38 || variant == 27) ? 8 : 1;
