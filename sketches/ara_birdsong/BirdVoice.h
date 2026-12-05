@@ -30,7 +30,7 @@ class BirdVoice {
   }
   bool startsWithLongNote() const { return heldSyllable == 0; }
   void setNoisyOnsets(bool enabled) { noisyOnsets = enabled; }
-  // Audition only. The sketch keeps the existing composer until explicitly enabled.
+  // Disabled by default so callers can compare both composers.
   void setMotifComposition(bool enabled) { motifComposition = enabled; }
   void setGainPercent(uint16_t percent) {
     // Uno PWM accepts almost nine bits, wider than the oscillator's table.
