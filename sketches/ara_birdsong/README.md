@@ -2,6 +2,20 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Eighty percent current songs, twenty percent fresh melodies, 6 December
+
+Each song now has an independent 20% chance of using a fresh melody. The other 80% keeps the current song generation, including its profile choices, repeated motifs and answering phrases. This is a probability per song, rather than a fixed sequence or a share of playback time. The sketch enables it with `setFreshSongPercent(20)`.
+
+A fresh melody contains six to eight independently shaped notes in one phrase. Its pitches wander through a bounded range, with varied bends, note lengths and breaths. It has no copied cell, second rendition or answering phrase. TrillSong guarantees trills; other fresh melodies have a 65% chance. Gain, register choices and singing schedule are unchanged.
+
+The [44-second audition](../../output/birdsong-mixed-20261206/ara-motif-session-d2d66195ed17.mp3) illustrates eight current-style songs and two fresh melodies. The fresh examples start at approximately 0:10.1 and 0:33.3. The second uses TrillSong to demonstrate trills in a fresh melody. These positions are chosen for the audition. The firmware draws its choice independently for each song. The adjacent CSV labels each song's composition and marks an absent second phrase as `-1`.
+
+```sh
+python3 tools/audio/render.py --mixed --seed 20261206
+```
+
+Checks on 500 consecutive random songs selected 92 fresh melodies and 408 existing songs. Every fresh melody finished after one phrase; every existing song finished after two. Pitch, output range, silence and restart checks passed, along with the 300 current-motif checks and existing engine regressions. The Uno build uses 11192 bytes of flash and 933 bytes of static RAM. This revision has not been uploaded. Ara still has firmware from `323748f`.
+
 ## Less regular intervals and more trills, 5 December
 
 The owner liked the motif approach on Ara but found some melodies too cute and missed the trills. The [revised 49-second audition](../../output/birdsong-motifs-20261205-trills/ara-motif-session-bd5feb2d6ca7.mp3) keeps the repeated cells and answering phrases. It replaces the intervals near a musical scale with uneven ratios and small pitch deviations chosen once for each cell note. The revised contours use more returns and skips. The repeat copies those pitches, so the cell remains recognisable.

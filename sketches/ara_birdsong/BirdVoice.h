@@ -32,6 +32,8 @@ class BirdVoice {
   void setNoisyOnsets(bool enabled) { noisyOnsets = enabled; }
   // Disabled by default so callers can compare both composers.
   void setMotifComposition(bool enabled) { motifComposition = enabled; }
+  void setFreshSongPercent(uint8_t percent) { freshSongPercent = percent > 100 ? 100 : percent; }
+  bool isFreshSong() const { return freshSong; }
   void setGainPercent(uint16_t percent) {
     // Uno PWM accepts almost nine bits, wider than the oscillator's table.
     if (percent > 500) percent = 500;
@@ -45,7 +47,7 @@ class BirdVoice {
       if (motif[i].trill && i != heldSyllable) return true;
     return false;
   }
-  uint8_t selectedRenditions() const { return 2; }
+  uint8_t selectedRenditions() const { return freshSong ? 1 : 2; }
   uint8_t currentRendition() const { return count ? index / count + 1 : 0; }
   void triggerRandom() {
     if (active) return;
@@ -79,6 +81,8 @@ class BirdVoice {
   uint8_t selectedRegister() const { return selectedSemitones; }
   void trigger(Profile profile) {
     if (active) return;
+    freshSong = motifComposition && freshSongPercent && pick(100) < freshSongPercent;
+    if (freshSong && profile < Song) profile = Song;
     repeatMelody = pick(5) < 3;
     if (motifComposition && profile >= Song) repeatMelody = false;
     beginPhrase(profile, false);
@@ -107,7 +111,8 @@ class BirdVoice {
     }
     mode = profile;
     if (motifComposition && profile >= Song) {
-      composeMotif(second);
+      if (freshSong) composeFresh();
+      else composeMotif(second);
       index = second ? count : 0;
       age = 0;
       active = true;
@@ -289,10 +294,11 @@ class BirdVoice {
     if (++age >= ticks + gap + breath) {
       age = 0;
       ++index;
-      if (index == count && !repeatMelody) {
+      if (index == count * renditions) active = false;
+      else if (index == count && !repeatMelody) {
         // Generate a fresh melody without changing the voice or register.
         beginPhrase(mode, true);
-      } else if (index == count * renditions) active = false;
+      }
     }
   }
   int16_t audio() {
@@ -349,6 +355,8 @@ class BirdVoice {
   uint8_t recentMotifs[3] = {255, 255, 255};
   bool repeatMelody = true;
   bool motifComposition = false;
+  uint8_t freshSongPercent = 0;
+  bool freshSong = false;
   int16_t motifRoot = 1800;
   uint8_t endingStyle = 0, phraseBreath = 55;
   uint8_t heldSyllable = 255, heldTicks = 128;
@@ -361,6 +369,30 @@ class BirdVoice {
   uint16_t age = 0;
   Profile mode = Soft;
   bool active = false;
+  void composeFresh() {
+    // One uninterrupted phrase. No copied cell and no answering rendition.
+    heldSyllable = 255;
+    melodyVariant = 255;
+    count = 6 + pick(3);
+    int16_t pitch = 1650 + pick(221);
+    const bool trills = mode == TrillSong || pick(100) < 65;
+    const uint8_t ornament = pick(count);
+    for (uint8_t i = 0; i < count; ++i) {
+      Syllable &s = motif[i];
+      pitch += int16_t(pick(501)) - 250;
+      if (pitch < 1450) pitch = 1450 + pick(121);
+      if (pitch > 2200) pitch = 2200 - pick(121);
+      s.start = pitch;
+      s.end = pitch + (pick(2) ? 1 : -1) * (70 + int16_t(pick(121)));
+      s.bend = (pick(2) ? 1 : -1) * (45 + int16_t(pick(66)));
+      s.trill = trills && (i == ornament || (count > 6 && i == (ornament + 3) % count));
+      s.trillRate = 20 + pick(7);
+      s.ticks = s.trill ? 86 + pick(33) : 14 + pick(47);
+      s.gap = pick(4) == 0 ? 16 + pick(23) : 3 + pick(10);
+      s.level = 100 + pick(13);
+      s.tailStyle = i == count - 1 && !s.trill ? 2 : 0;
+    }
+  }
   void composeMotif(bool answer) {
     // A small pitch vocabulary and a rhythmic cell shared across the whole song.
     // Uneven intervals avoid a fixed musical scale while preserving each cell.

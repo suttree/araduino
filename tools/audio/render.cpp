@@ -166,7 +166,44 @@ void checkMotifComposer() {
             << trilled << " trilled songs, peak " << peak << "/244\n";
 }
 
-void renderMelodySession(const std::string &directory, uint32_t seed, bool motifs = false) {
+void checkFreshSongs() {
+  ara::BirdVoice voice(20261206);
+  voice.setMotifComposition(true);
+  voice.setFreshSongPercent(20);
+  voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
+  voice.setGainPercent(350);
+  voice.setNoisyOnsets(false);
+  unsigned fresh = 0;
+  for (unsigned song = 0; song < 500; ++song) {
+    voice.triggerRandom();
+    const bool single = voice.isFreshSong();
+    fresh += single;
+    const unsigned expected = single ? 1 : 2;
+    if (voice.selectedRenditions() != expected)
+      throw std::runtime_error("Wrong rendition count for composition choice");
+    unsigned parts = 0;
+    for (unsigned tick = 0; voice.busy() && tick < 12 * 256; ++tick) {
+      if (voice.currentRendition() > expected)
+        throw std::runtime_error("Fresh song repeated or answered");
+      parts |= 1u << (voice.currentRendition() - 1);
+      voice.control();
+      if (single && voice.targetLevelQ8() && (voice.pitchWasLimited()
+          || voice.targetFrequencyHz() < 1800 || voice.targetFrequencyHz() > 6500))
+        throw std::runtime_error("Fresh song exceeded its pitch range");
+      for (unsigned frame = 0; frame < 64; ++frame)
+        if (std::abs(int(voice.audio())) >= 240)
+          throw std::runtime_error("Mixed song clipped");
+    }
+    if (voice.busy() || voice.audio() != 0 || parts != (single ? 1u : 3u))
+      throw std::runtime_error("Mixed song did not finish its expected phrases cleanly");
+  }
+  if (fresh < 70 || fresh > 130)
+    throw std::runtime_error("Fresh song selection differs from twenty percent");
+  std::cout << "Passed 500 mixed songs: " << fresh << " fresh single phrases, "
+            << 500 - fresh << " existing songs; completion, output and pitch checks passed\n";
+}
+
+void renderMelodySession(const std::string &directory, uint32_t seed, bool motifs = false, bool mixed = false) {
   ara::BirdVoice voice(seed);
   voice.setMotifComposition(motifs);
   voice.setGainPercent(350);
@@ -182,7 +219,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
     ++frame;
   };
   std::ofstream report(directory + (motifs ? "/motif-session.csv" : "/melody-session.csv"));
-  report << "song,start_seconds,duration_seconds,profile,motif,register,max_rendition,seed,held_start_seconds,held_duration_seconds,repeats_melody,second_start_seconds,second_motif,min_hz,max_hz\n";
+  report << "song,start_seconds,duration_seconds,profile,motif,register,max_rendition,seed,held_start_seconds,held_duration_seconds,repeats_melody,second_start_seconds,second_motif,min_hz,max_hz,composition\n";
   // Showcase the melodic repertoire; this order is illustrative, not a random-frequency sample.
   const ara::BirdVoice::Profile examples[] = {ara::BirdVoice::Song, ara::BirdVoice::TrillSong,
       ara::BirdVoice::Song, ara::BirdVoice::TrillSong, ara::BirdVoice::Song,
@@ -190,7 +227,10 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
       ara::BirdVoice::TrillSong, ara::BirdVoice::Song};
   for (unsigned song = 0; song < 10; ++song) {
     const unsigned start = frame;
-    voice.trigger(examples[song]);
+    // Illustrate exactly eight existing songs and two fresh ones, rather than
+    // claiming ten examples measure the random twenty-percent probability.
+    if (mixed) voice.setFreshSongPercent(song == 2 || song == 7 ? 100 : 0);
+    voice.trigger(mixed && song == 7 ? ara::BirdVoice::TrillSong : examples[song]);
     const auto profile = voice.selectedProfile();
     const unsigned motif = voice.selectedMotif(), pitch = voice.selectedRegister();
     unsigned maximumRendition = 0;
@@ -216,8 +256,8 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
            << ',' << int(profile) << ',' << motif << ',' << pitch << ',' << maximumRendition
            << ',' << seed << ',' << (heldFrames ? double(heldStart) / 16384 : -1)
            << ',' << double(heldFrames) / 16384 << ',' << voice.repeatsMelody()
-           << ',' << double(secondStart) / 16384 << ',' << unsigned(voice.selectedMotif())
-           << ',' << minimumHz << ',' << maximumHz << '\n';
+           << ',' << (secondStart ? double(secondStart) / 16384 : -1) << ',' << unsigned(voice.selectedMotif())
+           << ',' << minimumHz << ',' << maximumHz << ',' << (voice.isFreshSong() ? "fresh" : "existing") << '\n';
     if (song < 9) for (unsigned gap = 0; gap < 2 * 16384; ++gap) step();
   }
   for (unsigned tail = 0; tail < 16384; ++tail) step();
@@ -234,9 +274,11 @@ int main(int argc, char **argv) {
   const bool registers = argc == 3 && std::string(argv[2]) == "--registers";
   const bool session = argc >= 3 && std::string(argv[2]) == "--session";
   const bool motifs = argc >= 3 && std::string(argv[2]) == "--motifs";
-  if (argc == 4 && !session && !motifs) return 2;
-  if (motifs) checkMotifComposer();
-  if (session || motifs) renderMelodySession(directory, argc == 4 ? std::stoul(argv[3]) : 20261124, motifs);
+  const bool mixed = argc >= 3 && std::string(argv[2]) == "--mixed";
+  if (argc == 4 && !session && !motifs && !mixed) return 2;
+  if (motifs || mixed) checkMotifComposer();
+  if (mixed) checkFreshSongs();
+  if (session || motifs || mixed) renderMelodySession(directory, argc == 4 ? std::stoul(argv[3]) : 20261124, motifs || mixed, mixed);
   else if (registers) renderRegisterPreviews(directory);
   else if (songs) renderSongPreviews(directory);
   else {
