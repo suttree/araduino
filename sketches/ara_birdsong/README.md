@@ -14,7 +14,7 @@ The [44-second audition](../../output/birdsong-mixed-20261206/ara-motif-session-
 python3 tools/audio/render.py --mixed --seed 20261206
 ```
 
-Checks on 500 consecutive random songs selected 92 fresh melodies and 408 existing songs. Every fresh melody finished after one phrase; every existing song finished after two. Pitch, output range, silence and restart checks passed, along with the 300 current-motif checks and existing engine regressions. The Uno build uses 11192 bytes of flash and 933 bytes of static RAM. This revision has not been uploaded. Ara still has firmware from `323748f`.
+Checks on 500 consecutive random songs selected 92 fresh melodies and 408 existing songs. Every fresh melody finished after one phrase; every existing song finished after two. Pitch, output range, silence and restart checks passed, along with the 300 current-motif checks and existing engine regressions. The Uno build uses 11192 bytes of flash and 933 bytes of static RAM. Firmware from commit `6eaa439` was uploaded to Ara on 6 December 2026 through `/dev/cu.usbmodem11201`. avrdude verified all 11192 bytes by flash readback. Physical listening to this upload remains unconfirmed.
 
 ## Less regular intervals and more trills, 5 December
 
@@ -427,7 +427,7 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The installed Uno firmware uses the revised motif composer from commit `323748f`, with 10402 bytes of flash and 931 bytes of static RAM, the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. It was uploaded on 5 December 2026 and all 10402 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. The motif checks are recorded in the 5 December sections above. The existing engine remains available for comparison and passes the regression checks below. Earlier verified uploads are recorded in the dated sections above.
+The installed Uno firmware uses the 80/20 composition mix from commit `6eaa439`, with 11192 bytes of flash and 933 bytes of static RAM, the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. It was uploaded on 6 December 2026 and all 11192 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. The composition checks are recorded in the 5 and 6 December sections above. The existing engine remains available for comparison and passes the regression checks below. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 
