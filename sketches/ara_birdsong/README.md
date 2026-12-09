@@ -4,7 +4,7 @@ This sketch experiments with shaped whistles and repeated calls on the existing 
 
 ## More variety and a small volume increase, 9 December
 
-This revision is prepared for audition and has not been uploaded. The owner confirmed birdsong from the first revision A PCB on 7 December, followed by a verified USB-C upload of the preceding 11192-byte firmware. That board still has the 350% gain and 80/20 composition mix.
+Firmware from commit `b6a0bd9` was uploaded to the first revision A PCB on 9 December 2026 through `/dev/cu.usbserial-110`. avrdude verified all 11322 bytes by flash readback. This installs 390% gain, a 50/50 composition mix and familiar-motif repeat prevention. Physical listening to this upload remains unconfirmed. The owner previously confirmed birdsong from this PCB on 7 December, followed by a verified USB-C upload of the preceding 11192-byte firmware.
 
 The new sketch gives each song a 50% chance of using the existing free-form generator, up from 20%. These songs contain one phrase without a copied cell or answer. The other half retains the familiar motif composer, including its repeated cells, related answers and trills. `setMotifRepeatPrevention(true)` excludes the last three familiar cell selections before choosing among the eight cells. Fresh songs do not clear that history. The pitch registers and singing schedule are unchanged.
 
