@@ -32,6 +32,7 @@ class BirdVoice {
   void setNoisyOnsets(bool enabled) { noisyOnsets = enabled; }
   // Disabled by default so callers can compare both composers.
   void setMotifComposition(bool enabled) { motifComposition = enabled; }
+  void setMotifRepeatPrevention(bool enabled) { avoidRecentMotifs = enabled; }
   void setFreshSongPercent(uint8_t percent) { freshSongPercent = percent > 100 ? 100 : percent; }
   bool isFreshSong() const { return freshSong; }
   void setGainPercent(uint16_t percent) {
@@ -355,6 +356,7 @@ class BirdVoice {
   uint8_t recentMotifs[3] = {255, 255, 255};
   bool repeatMelody = true;
   bool motifComposition = false;
+  bool avoidRecentMotifs = false;
   uint8_t freshSongPercent = 0;
   bool freshSong = false;
   int16_t motifRoot = 1800;
@@ -403,7 +405,22 @@ class BirdVoice {
     };
     heldSyllable = 255;
     if (!answer) {
-      melodyVariant = pick(8);
+      if (avoidRecentMotifs) {
+        uint8_t available = 8;
+        for (uint8_t i = 0; i < 3; ++i)
+          if (recentMotifs[i] != 255) --available;
+        uint8_t choice = pick(available);
+        for (melodyVariant = 0; melodyVariant < 8; ++melodyVariant) {
+          if (melodyVariant == recentMotifs[0] || melodyVariant == recentMotifs[1]
+              || melodyVariant == recentMotifs[2]) continue;
+          if (choice-- == 0) break;
+        }
+        recentMotifs[2] = recentMotifs[1];
+        recentMotifs[1] = recentMotifs[0];
+        recentMotifs[0] = melodyVariant;
+      } else {
+        melodyVariant = pick(8);
+      }
       motifRoot = 1650 + pick(221);
       const uint8_t cellLength = 2 + pick(3);
       count = cellLength * 2;

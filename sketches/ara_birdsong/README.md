@@ -2,6 +2,22 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## More variety and a small volume increase, 9 December
+
+This revision is prepared for audition and has not been uploaded. The owner confirmed birdsong from the first revision A PCB on 7 December, followed by a verified USB-C upload of the preceding 11192-byte firmware. That board still has the 350% gain and 80/20 composition mix.
+
+The new sketch gives each song a 50% chance of using the existing free-form generator, up from 20%. These songs contain one phrase without a copied cell or answer. The other half retains the familiar motif composer, including its repeated cells, related answers and trills. `setMotifRepeatPrevention(true)` excludes the last three familiar cell selections before choosing among the eight cells. Fresh songs do not clear that history. The pitch registers and singing schedule are unchanged.
+
+Gain rises from 350% to 390%, approximately 0.94 dB. A 1000-song check reached 237 PWM units without touching the 240-unit output limiter. Higher tested gains reached the limiter. This is a small increase in signal level; physical loudness still needs listening on the PCB. The board's fixed 100k/1k attenuation network limits how much louder firmware alone can make it. A substantial increase needs a hardware adjustment and listening checks.
+
+The [42-second audition](../../output/birdsong-variety-20261209/ara-motif-session-6087a3370225.mp3) alternates five familiar songs with five fresh melodies. This order illustrates the two styles; the firmware makes a random choice for each song. The CSV beside the recording identifies the compositions and phrase starts. The recording uses the shared synthesis code without loudness normalization and does not simulate the PCB filter or speaker.
+
+```sh
+python3 tools/audio/render.py --variety --seed 20261209
+```
+
+The 1000-song check selected 498 fresh and 502 existing songs, used all eight familiar cells, and found no repeat within three familiar selections. Phrase completion, pitch, output range and return to silence passed. The existing motif and engine checks passed with address and undefined-behavior sanitizers. The prior `--mixed --seed 20261206` audition retains its exact MP3 hash. Decoding the new MP3 found no full-scale samples. The AVR audio function still has no division helpers. The Uno-compatible build uses 11322 bytes of flash and 934 bytes of static RAM. These checks do not establish physical speaker loudness, distortion or runtime timing.
+
 ## Eighty percent current songs, twenty percent fresh melodies, 6 December
 
 Each song now has an independent 20% chance of using a fresh melody. The other 80% keeps the current song generation, including its profile choices, repeated motifs and answering phrases. This is a probability per song, rather than a fixed sequence or a share of playback time. The sketch enables it with `setFreshSongPercent(20)`.
@@ -380,7 +396,7 @@ Random motifs can exceed the pitch targets in the fixed auditions. The engine re
 
 The firmware chooses a voice at random using the song weighting above. It retains Soft, Garden, Lively, Chirps, Liquid and Textured alongside Song, TrillSong and Cascade. The voice remains fixed through the song and its repeats. Consecutive songs can choose the same voice. To audition a fixed voice, replace the two `voice.triggerRandom()` calls with a call such as `voice.trigger(ara::BirdVoice::TrillSong)`.
 
-`OUTPUT_GAIN_PERCENT` sets the firmware volume. It is now 350, applied before the output limit. The earlier 200% limit was imposed by the experiment's 8-bit sample return type, not by the full Uno PWM output range. The voice now returns a 16-bit sample and accepts gain settings up to 500. Output remains limited to -240 through +240, within Mozzi's default Uno range of -244 through +243. Peaks reaching that limit are clipped, so gain above that point can add distortion. Firmware assertions require the default PWM bias and carrier rate. The early desktop previews retain their historical gain settings; the latest melody session uses 350%.
+`OUTPUT_GAIN_PERCENT` sets the firmware volume. It is now 390, applied before the output limit. The earlier 200% limit was imposed by the experiment's 8-bit sample return type, not by the full Uno PWM output range. The voice now returns a 16-bit sample and accepts gain settings up to 500. Output remains limited to -240 through +240, within Mozzi's default Uno range of -244 through +243. Peaks reaching that limit are clipped, so gain above that point can add distortion. Firmware assertions require the default PWM bias and carrier rate. The early desktop previews retain their historical gain settings; the 9 December audition uses 390%.
 
 [Mozzi's AVR documentation](https://sensorium.github.io/Mozzi/doc/html/hardware_avr.html) describes the almost-nine-bit output range. The bundled library confirms the 244 bias and direct addition of the sample to the PWM compare register. This provides additional digital headroom; physical loudness and distortion still require a listening test. The earlier recommendation that an amplifier was the only remaining option was premature.
 
@@ -427,7 +443,7 @@ The MP3 files use the same output scale, without loudness normalization, reverb 
 
 ## Validation
 
-The installed Uno firmware uses the 80/20 composition mix from commit `6eaa439`, with 11192 bytes of flash and 933 bytes of static RAM, the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. It was uploaded on 6 December 2026 and all 11192 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. The composition checks are recorded in the 5 and 6 December sections above. The existing engine remains available for comparison and passes the regression checks below. Earlier verified uploads are recorded in the dated sections above.
+The last recorded Uno upload uses the 80/20 composition mix from commit `6eaa439`, with 11192 bytes of flash and 933 bytes of static RAM, the bundled Mozzi 2.0.2 and Arduino AVR core 1.8.6. It was uploaded on 6 December 2026 and all 11192 bytes were verified by flash readback. Physical listening to this upload remains unconfirmed. Sustained runtime timing remains unmeasured. The composition checks are recorded in the 5 and 6 December sections above. The existing engine remains available for comparison and passes the regression checks below. Earlier verified uploads are recorded in the dated sections above.
 
 The desktop renderer runs with address and undefined-behavior sanitizers. It checks output range, phrase completion, return to silence and restart across 100 seeds for all nine voices, with both fixed and variable registers. These 1800 phrases exercise every register in the default range and check that the register remains fixed during each song. Older calls must finish within six seconds; the longer songs must finish within twelve seconds. The oscillator is limited to 7000 Hz, below the 8192 Hz Nyquist limit. These checks do not assess how natural the birdsong sounds.
 
