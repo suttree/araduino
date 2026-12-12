@@ -1,0 +1,141 @@
+{
+  "units": "mm",
+  "parameters": {
+    "body_bottom_diameter": 88.0,
+    "body_top_diameter": 98.0,
+    "body_height": 80.0,
+    "wall": 2.4,
+    "floor": 3.0,
+    "rim_diameter": 106.0,
+    "bowl_height": 18.0,
+    "feet_height": 0.0,
+    "board_width": 65.0,
+    "board_height": 45.0,
+    "board_thickness": 1.6,
+    "board_bottom_z": 7.0,
+    "board_back_y": 8.0,
+    "guide_gap": 2.2,
+    "edge_overlap": 0.8,
+    "lower_guide_height": 6.0,
+    "speaker_size": [
+      70.0,
+      31.0,
+      16.0
+    ],
+    "speaker_face_z": 78.0,
+    "speaker_hole_pitch": [
+      63.0,
+      24.0
+    ],
+    "closure_centres": [
+      [
+        0.0,
+        -39.0
+      ],
+      [
+        0.0,
+        39.0
+      ]
+    ],
+    "retainer_bottom_z": 51.0,
+    "retainer_top_z": 80.0,
+    "retainer_peg_centres": [
+      [
+        -37.5,
+        16.5
+      ],
+      [
+        37.5,
+        16.5
+      ]
+    ],
+    "retainer_peg_diameter": 3.0,
+    "retainer_hole_diameter": 3.6,
+    "usb_axis_y": 4.8,
+    "usb_axis_z": 32.0,
+    "usb_opening_width": 14.0,
+    "usb_opening_height": 18.0,
+    "speaker_spacer_thickness": 2.0,
+    "lid_floor": 4.0,
+    "speaker_bolt_length": 10.0,
+    "speaker_head_recess_depth": 1.5
+  },
+  "pcb_sha256": "d853ae2e8cacf488bff984279e046c09e01f70ad314084dccff012598a0deece",
+  "checks": {
+    "nominal_component_clearance": true,
+    "usb_route_clear": true,
+    "PCB_and_lid_insertion_checked_every_0_5_mm": true,
+    "native_pad_clearance_including_solder_margin": true,
+    "checked_pad_count": 177,
+    "slot_coupon_clear": true,
+    "solid_flat_base": true,
+    "lid_grille_and_spacer_aligned": true,
+    "speaker_bolt_paths_clear_of_PCB_and_retainer": true,
+    "physical_fit_verified": false,
+    "retention_strength_verified": false,
+    "speaker_flange_and_bolt_stack_measured": false,
+    "slicer_verified": false
+  },
+  "parts": {
+    "ara-rev-a-upward-body": {
+      "dimensions_mm": [
+        98.0,
+        98.0,
+        80.0
+      ],
+      "solid_volume_cm3": 86.34,
+      "watertight": true,
+      "solid_count": 1
+    },
+    "ara-rev-a-upward-grille-lid": {
+      "dimensions_mm": [
+        106.0,
+        106.0,
+        18.0
+      ],
+      "solid_volume_cm3": 40.21,
+      "watertight": true,
+      "solid_count": 1
+    },
+    "ara-rev-a-upward-pcb-retainer": {
+      "dimensions_mm": [
+        80.0,
+        14.6,
+        29.0
+      ],
+      "solid_volume_cm3": 4.3,
+      "watertight": true,
+      "solid_count": 1
+    },
+    "ara-rev-a-upward-speaker-spacer": {
+      "dimensions_mm": [
+        70.0,
+        31.0,
+        2.0
+      ],
+      "solid_volume_cm3": 1.68,
+      "watertight": true,
+      "solid_count": 1
+    },
+    "ara-rev-a-upward-print-plate": {
+      "dimensions_mm": [
+        207.0,
+        152.0,
+        80.0
+      ],
+      "solid_volume_cm3": 132.52,
+      "watertight": true,
+      "solid_count": 4
+    },
+    "ara-rev-a-upward-pcb-slot-test": {
+      "dimensions_mm": [
+        82.0,
+        10.0,
+        11.0
+      ],
+      "solid_volume_cm3": 2.82,
+      "watertight": true,
+      "solid_count": 1
+    }
+  }
+}
