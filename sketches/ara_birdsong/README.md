@@ -14,7 +14,7 @@ The [43-second audition](../../output/birdsong-repeat-volume-20261212/ara-motif-
 python3 tools/audio/render.py --variety --seed 20261212 --output output/birdsong-repeat-volume-20261212
 ```
 
-The 1000-song check selected 498 fresh melodies, of which 298 repeated, approximately 60%. Repeated phrases matched at every control update for pitch, level and timing, including trill modulation. Completion, pitch, output range, familiar-motif history and return to silence checks passed. The existing motif and engine checks also passed with address and undefined-behavior sanitizers. The Uno-compatible build uses 11392 bytes of flash and 934 bytes of static RAM. This revision has not been uploaded. The latest recorded upload remains `b6a0bd9`.
+The 1000-song check selected 498 fresh melodies, of which 298 repeated, approximately 60%. Repeated phrases matched at every control update for pitch, level and timing, including trill modulation. Completion, pitch, output range, familiar-motif history and return to silence checks passed. The existing motif and engine checks also passed with address and undefined-behavior sanitizers. The Uno-compatible build uses 11392 bytes of flash and 934 bytes of static RAM. Firmware from commit `4b1f2ee` was uploaded to Ara's revision A PCB on 12 December 2026 through `/dev/cu.usbserial-110`. avrdude verified all 11392 bytes by flash readback. Physical listening to this upload remains unconfirmed.
 
 ## More variety and a small volume increase, 9 December
 
