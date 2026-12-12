@@ -8,7 +8,7 @@ constexpr uint16_t CONTROL_RATE_HZ = 256;
 constexpr unsigned long MIN_SING_ATTEMPT_INTERVAL_MS = 9UL * 60UL * 1000UL;
 constexpr unsigned long MAX_SING_ATTEMPT_INTERVAL_MS = 20UL * 60UL * 1000UL;
 // 100 is the original preview level. Use the Uno's wider PWM output range.
-constexpr uint16_t OUTPUT_GAIN_PERCENT = 390;
+constexpr uint16_t OUTPUT_GAIN_PERCENT = 430;
 // Disable the experimental noisy onset while testing physical playback.
 constexpr bool NOISY_ONSETS = false;
 // Registers +11, +13 and +15 above the original experiment, weighted 20%, 60%, 20%.

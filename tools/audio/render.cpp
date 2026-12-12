@@ -172,9 +172,9 @@ void checkFreshSongs(bool variety = false) {
   voice.setFreshSongPercent(variety ? 50 : 20);
   voice.setMotifRepeatPrevention(variety);
   voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
-  voice.setGainPercent(variety ? 390 : 350);
+  voice.setGainPercent(variety ? 430 : 350);
   voice.setNoisyOnsets(false);
-  unsigned fresh = 0;
+  unsigned fresh = 0, repeatedFresh = 0;
   unsigned peak = 0, cells = 0;
   uint8_t recent[3] = {255, 255, 255};
   const unsigned songs = variety ? 1000 : 500;
@@ -189,15 +189,19 @@ void checkFreshSongs(bool variety = false) {
       cells |= 1u << cell;
       recent[2] = recent[1]; recent[1] = recent[0]; recent[0] = cell;
     }
-    const unsigned expected = single ? 1 : 2;
+    const unsigned expected = single && !voice.repeatsMelody() ? 1 : 2;
+    repeatedFresh += single && voice.repeatsMelody();
     if (voice.selectedRenditions() != expected)
       throw std::runtime_error("Wrong rendition count for composition choice");
     unsigned parts = 0;
+    std::vector<std::array<uint16_t, 2>> phrases[2];
     for (unsigned tick = 0; voice.busy() && tick < 12 * 256; ++tick) {
       if (voice.currentRendition() > expected)
-        throw std::runtime_error("Fresh song repeated or answered");
+        throw std::runtime_error("Song exceeded its selected rendition count");
+      const unsigned part = voice.currentRendition() - 1;
       parts |= 1u << (voice.currentRendition() - 1);
       voice.control();
+      if (single) phrases[part].push_back({{voice.targetFrequencyHz(), voice.targetLevelQ8()}});
       if (single && voice.targetLevelQ8() && (voice.pitchWasLimited()
           || voice.targetFrequencyHz() < 1800 || voice.targetFrequencyHz() > 6500))
         throw std::runtime_error("Fresh song exceeded its pitch range");
@@ -208,13 +212,22 @@ void checkFreshSongs(bool variety = false) {
           throw std::runtime_error("Mixed song clipped");
       }
     }
-    if (voice.busy() || voice.audio() != 0 || parts != (single ? 1u : 3u))
+    if (voice.busy() || voice.audio() != 0 || parts != (expected == 1 ? 1u : 3u))
       throw std::runtime_error("Mixed song did not finish its expected phrases cleanly");
+    if (single && expected == 2) {
+      for (auto &phrase : phrases)
+        while (!phrase.empty() && phrase.back()[1] == 0) phrase.pop_back();
+      if (phrases[0].empty() || phrases[0] != phrases[1])
+        throw std::runtime_error("Fresh repeat changed pitch, timing, level or trills");
+    }
   }
   if (fresh < (variety ? 430u : 70u) || fresh > (variety ? 570u : 130u))
     throw std::runtime_error("Fresh song selection differs from the configured mix");
   if (variety && cells != 255) throw std::runtime_error("Familiar repertoire lost a motif");
-  std::cout << "Passed " << songs << " mixed songs: " << fresh << " fresh single phrases, "
+  if (repeatedFresh * 100 < fresh * 45 || repeatedFresh * 100 > fresh * 75)
+    throw std::runtime_error("Fresh repeat selection differs from sixty percent");
+  std::cout << "Passed " << songs << " mixed songs: " << fresh << " fresh melodies, "
+            << repeatedFresh << " repeated exactly; "
             << songs - fresh << " existing songs; peak " << peak << "/244; "
             << "completion, output and pitch checks passed"
             << (variety ? "; all eight familiar cells, no repeats within three selections" : "") << '\n';
@@ -224,7 +237,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
                          bool mixed = false, bool variety = false) {
   ara::BirdVoice voice(seed);
   voice.setMotifComposition(motifs);
-  voice.setGainPercent(variety ? 390 : 350);
+  voice.setGainPercent(variety ? 430 : 350);
   voice.setMotifRepeatPrevention(variety);
   voice.setNoisyOnsets(false);
   voice.setRegisterChoices(11, 13, 15, 20, 60, 20);

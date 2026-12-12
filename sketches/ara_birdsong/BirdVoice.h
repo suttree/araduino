@@ -48,7 +48,7 @@ class BirdVoice {
       if (motif[i].trill && i != heldSyllable) return true;
     return false;
   }
-  uint8_t selectedRenditions() const { return freshSong ? 1 : 2; }
+  uint8_t selectedRenditions() const { return freshSong && !repeatMelody ? 1 : 2; }
   uint8_t currentRendition() const { return count ? index / count + 1 : 0; }
   void triggerRandom() {
     if (active) return;
@@ -85,7 +85,7 @@ class BirdVoice {
     freshSong = motifComposition && freshSongPercent && pick(100) < freshSongPercent;
     if (freshSong && profile < Song) profile = Song;
     repeatMelody = pick(5) < 3;
-    if (motifComposition && profile >= Song) repeatMelody = false;
+    if (motifComposition && profile >= Song && !freshSong) repeatMelody = false;
     beginPhrase(profile, false);
   }
  private:
@@ -164,6 +164,8 @@ class BirdVoice {
       s.ticks = profile == Soft ? 46 + pick(35) : 23 + pick(35);
       s.gap = 13 + pick(24);
       s.level = 100 + pick(24);
+      // At boosted gain, keep the occasional older calls within the melody peak level.
+      if (motifComposition && profile < Song && gainQ8 > 1000 && s.level > 112) s.level = 112;
       s.trill = profile == Lively && i % 2 == 1;
       s.trillRate = 16;
       s.tailStyle = 0;
@@ -372,8 +374,9 @@ class BirdVoice {
   Profile mode = Soft;
   bool active = false;
   void composeFresh() {
-    // One uninterrupted phrase. No copied cell and no answering rendition.
+    // Generate one phrase, then optionally replay it without composing an answer.
     heldSyllable = 255;
+    phraseBreath = 55;
     melodyVariant = 255;
     count = 6 + pick(3);
     int16_t pitch = 1650 + pick(221);

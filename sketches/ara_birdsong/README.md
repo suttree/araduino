@@ -2,6 +2,20 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Fresh melody repeats and another volume increase, 12 December
+
+Fresh melodies now have a 60% chance of playing twice and a 40% chance of playing once. A second rendition reuses the same generated notes, timing, pitch bends and trills after a short breath. It does not compose an answer or add a third rendition. The current 50/50 composition mix, familiar-motif repeat prevention, register choices and singing schedule are unchanged.
+
+Gain rises from 390% to 430%, approximately 0.85 dB. At this higher gain, the occasional older calls have their syllable levels capped at 112, matching the maximum level of the melodic voices. This prevents those already louder calls from clipping while raising the main melodies. The 1000-song check peaked at 236 PWM units, below the 240-unit output limiter. Physical loudness still needs listening on Ara.
+
+The [43-second audition](../../output/birdsong-repeat-volume-20261212/ara-motif-session-a5ff54937d78.mp3) alternates familiar and fresh songs. Fresh melodies at approximately 0:13.1 and 0:31.2 repeat exactly; the other three fresh examples play once. These examples illustrate both choices rather than measure the probability. The CSV records each repeat choice and second-rendition start.
+
+```sh
+python3 tools/audio/render.py --variety --seed 20261212 --output output/birdsong-repeat-volume-20261212
+```
+
+The 1000-song check selected 498 fresh melodies, of which 298 repeated, approximately 60%. Repeated phrases matched at every control update for pitch, level and timing, including trill modulation. Completion, pitch, output range, familiar-motif history and return to silence checks passed. The existing motif and engine checks also passed with address and undefined-behavior sanitizers. The Uno-compatible build uses 11392 bytes of flash and 934 bytes of static RAM. This revision has not been uploaded. The latest recorded upload remains `b6a0bd9`.
+
 ## More variety and a small volume increase, 9 December
 
 Firmware from commit `b6a0bd9` was uploaded to the first revision A PCB on 9 December 2026 through `/dev/cu.usbserial-110`. avrdude verified all 11322 bytes by flash readback. This installs 390% gain, a 50/50 composition mix and familiar-motif repeat prevention. Physical listening to this upload remains unconfirmed. The owner previously confirmed birdsong from this PCB on 7 December, followed by a verified USB-C upload of the preceding 11192-byte firmware.
