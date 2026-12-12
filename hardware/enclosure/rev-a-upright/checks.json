@@ -1,0 +1,133 @@
+{
+  "units": "mm",
+  "parameters": {
+    "body_bottom_diameter": 88.0,
+    "body_top_diameter": 98.0,
+    "body_height": 80.0,
+    "wall": 2.4,
+    "floor": 3.0,
+    "rim_diameter": 106.0,
+    "bowl_height": 18.0,
+    "feet_height": 4.0,
+    "board_width": 65.0,
+    "board_height": 45.0,
+    "board_thickness": 1.6,
+    "board_bottom_z": 29.0,
+    "board_back_y": 8.0,
+    "guide_gap": 2.2,
+    "edge_overlap": 0.8,
+    "lower_guide_height": 6.0,
+    "speaker_size": [
+      70.0,
+      31.0,
+      16.0
+    ],
+    "speaker_face_z": 5.0,
+    "speaker_hole_pitch": [
+      63.0,
+      24.0
+    ],
+    "closure_centres": [
+      [
+        0.0,
+        -39.0
+      ],
+      [
+        0.0,
+        39.0
+      ]
+    ],
+    "retainer_bottom_z": 73.0,
+    "retainer_top_z": 80.0,
+    "retainer_peg_centres": [
+      [
+        -38.0,
+        17.0
+      ],
+      [
+        38.0,
+        17.0
+      ]
+    ],
+    "retainer_peg_diameter": 3.0,
+    "retainer_hole_diameter": 3.6,
+    "usb_axis_y": 4.8,
+    "usb_axis_z": 54.0,
+    "usb_opening_width": 14.0,
+    "usb_opening_height": 18.0
+  },
+  "pcb_sha256": "d853ae2e8cacf488bff984279e046c09e01f70ad314084dccff012598a0deece",
+  "checks": {
+    "nominal_component_clearance": true,
+    "usb_route_clear": true,
+    "vertical_insertion_checked_every_0_5_mm": true,
+    "native_pad_clearance_including_solder_margin": true,
+    "checked_pad_count": 177,
+    "slot_coupon_clear": true,
+    "physical_fit_verified": false,
+    "retention_strength_verified": false,
+    "slicer_verified": false
+  },
+  "parts": {
+    "ara-rev-a-upright-body": {
+      "dimensions_mm": [
+        98.0,
+        98.0,
+        80.0
+      ],
+      "solid_volume_cm3": 88.42,
+      "watertight": true,
+      "solid_count": 1
+    },
+    "ara-rev-a-upright-bowl-lid": {
+      "dimensions_mm": [
+        106.0,
+        106.0,
+        18.0
+      ],
+      "solid_volume_cm3": 35.45,
+      "watertight": true,
+      "solid_count": 1
+    },
+    "ara-rev-a-upright-pcb-retainer": {
+      "dimensions_mm": [
+        82.0,
+        15.6,
+        7.0
+      ],
+      "solid_volume_cm3": 3.51,
+      "watertight": true,
+      "solid_count": 1
+    },
+    "ara-rev-a-upright-four-feet": {
+      "dimensions_mm": [
+        52.0,
+        10.0,
+        4.0
+      ],
+      "solid_volume_cm3": 1.26,
+      "watertight": true,
+      "solid_count": 4
+    },
+    "ara-rev-a-upright-print-plate": {
+      "dimensions_mm": [
+        207.0,
+        153.0,
+        80.0
+      ],
+      "solid_volume_cm3": 128.63,
+      "watertight": true,
+      "solid_count": 7
+    },
+    "ara-rev-a-upright-pcb-slot-test": {
+      "dimensions_mm": [
+        82.0,
+        10.0,
+        11.0
+      ],
+      "solid_volume_cm3": 2.82,
+      "watertight": true,
+      "solid_count": 1
+    }
+  }
+}
