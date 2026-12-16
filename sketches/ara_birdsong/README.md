@@ -2,6 +2,12 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## More frequent singing, 16 December
+
+Ara now draws a fresh wait uniformly between 5 and 12 minutes before each attempt to sing, previously 9 to 20 minutes. Each attempt still has a 50% chance of singing. The average gap between songs is approximately 17 minutes, previously 29 minutes. Skipped attempts can make the gap longer than 12 minutes. She still sings once on startup.
+
+The melody generators, 50/50 composition mix, fresh-melody repeat choices, register choices and 430% gain are unchanged. The Uno-compatible build passed, using 11392 bytes of flash and 934 bytes of static RAM. This revision has not been uploaded. No USB serial device was connected when the change was prepared.
+
 ## Fresh melody repeats and another volume increase, 12 December
 
 Fresh melodies now have a 60% chance of playing twice and a 40% chance of playing once. A second rendition reuses the same generated notes, timing, pitch bends and trills after a short breath. It does not compose an answer or add a third rendition. The current 50/50 composition mix, familiar-motif repeat prevention, register choices and singing schedule are unchanged.
