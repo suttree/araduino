@@ -2,6 +2,20 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Brief call accents audition
+
+The owner likes the current songs but misses the character of Ara's earlier sound-effect-like calls. This revision adds a short chirp accent to one non-trilled note in each fresh phrase and one note in the returning cell of each familiar phrase. The familiar opening cell keeps its current shape. Accents rise quickly and fall, last approximately 55 to 78 milliseconds before any answer-ending extension, and have a faster attack and release. A second tone at three quarters of the main frequency contributes 6.25% of the accent's waveform mix. Other notes retain the current voice. Trills are never replaced with accents.
+
+The [14-second comparison](../../output/birdsong-call-accents/ara-call-accent-comparison-2e7d969ef877.mp3) plays two matched pairs: current familiar song, revised familiar song, current fresh song, revised fresh song. The revised examples begin at approximately 0:02.5 and 0:09.9. The files use the same seed and output scale, without normalization. The [full 42-second audition](../../output/birdsong-call-accents/ara-motif-session-ccdbdad626ac.mp3) has ten examples. The adjacent CSV files record song details and comparison starts.
+
+```sh
+python3 tools/audio/render.py --character --seed 20261212
+```
+
+`setCallAccents(true)` enables the change in the sketch. With it disabled, `--variety --seed 20261212` reproduces the saved current-version MP3. The melody selection, 50/50 mix, 60% fresh-repeat chance, trill choices, register choices, 430% gain and 5 to 12 minute attempt waits are unchanged. The new accents use existing random choices, so paired seeds retain the same melodies and ornaments.
+
+The 1000-song check passed with 498 fresh melodies, including 298 exact repeats, all eight familiar cells, and no recent familiar-cell repetition. Repeated fresh phrases retain identical pitch and level targets, including their accents and trills. No melodic pitch target reached the limiter. Output peaked at 236 PWM units, below the 240-unit output limiter. Existing regression checks passed with address and undefined-behavior sanitizers. The Uno-compatible build uses 11506 bytes of flash and 943 bytes of static RAM. This audition has not been uploaded. Physical listening and runtime timing on Ara remain untested for this revision.
+
 ## More frequent singing, 16 December
 
 Ara now draws a fresh wait uniformly between 5 and 12 minutes before each attempt to sing, previously 9 to 20 minutes. Each attempt still has a 50% chance of singing. The average gap between songs is approximately 17 minutes, previously 29 minutes. Skipped attempts can make the gap longer than 12 minutes. She still sings once on startup.

@@ -53,6 +53,7 @@ void setup() {
   voice.setGainPercent(OUTPUT_GAIN_PERCENT);
   voice.setNoisyOnsets(NOISY_ONSETS);
   voice.setMotifComposition(true);
+  voice.setCallAccents(true);
   voice.setMotifRepeatPrevention(true);
   voice.setFreshSongPercent(50);
   voice.setRegisterChoices(LOWER_REGISTER_SEMITONES, MIDDLE_REGISTER_SEMITONES,

@@ -33,6 +33,7 @@ class BirdVoice {
   // Disabled by default so callers can compare both composers.
   void setMotifComposition(bool enabled) { motifComposition = enabled; }
   void setMotifRepeatPrevention(bool enabled) { avoidRecentMotifs = enabled; }
+  void setCallAccents(bool enabled) { callAccents = enabled; }
   void setFreshSongPercent(uint8_t percent) { freshSongPercent = percent > 100 ? 100 : percent; }
   bool isFreshSong() const { return freshSong; }
   void setGainPercent(uint16_t percent) {
@@ -169,6 +170,7 @@ class BirdVoice {
       s.trill = profile == Lively && i % 2 == 1;
       s.trillRate = 16;
       s.tailStyle = 0;
+      s.accent = false;
       if (s.trill) s.ticks += 28;
       if (profile >= Chirps) {
         // Preserve the pitch vocabulary but replace the slow whistle gestures.
@@ -247,7 +249,7 @@ class BirdVoice {
       const uint16_t t = uint32_t(age) * 255 / (ticks - 1);
       // Keep the fraction until after multiplication by the bend depth.
       int32_t hz = s.start + int32_t(s.end - s.start) * t / 255;
-      if (mode >= Chirps && mode < Song) {
+      if ((mode >= Chirps && mode < Song) || s.accent) {
         // Reach the high point early, then fall for the rest of the chirp.
         const uint16_t contour = t < 48 ? t * 255 / 48 : (255 - t) * 255 / 207;
         hz += int32_t(s.bend) * contour / 255;
@@ -260,10 +262,10 @@ class BirdVoice {
       }
       uint8_t level = s.level;
       if (holding) level = uint16_t(level) * 88 / 100;
-      const uint8_t attack = holding ? 6 : mode >= Song ? 2 : mode >= Chirps ? 1 : mode == Soft ? 7 : 4;
-      const uint8_t release = holding ? 12 : tailStyle == 1 ? 2 : mode >= Song ? 5 : mode >= Chirps ? 4 : mode == Soft ? 12 : 7;
+      const uint8_t attack = holding ? 6 : s.accent ? 1 : mode >= Song ? 2 : mode >= Chirps ? 1 : mode == Soft ? 7 : 4;
+      const uint8_t release = holding ? 12 : s.accent ? 3 : tailStyle == 1 ? 2 : mode >= Song ? 5 : mode >= Chirps ? 4 : mode == Soft ? 12 : 7;
       if (tailStyle == 2) level = uint16_t(level) * (255 - t) / 255;
-      if (mode >= Chirps && mode < Song) {
+      if ((mode >= Chirps && mode < Song) || s.accent) {
         // Short attack and a decaying body instead of a sustained whistle.
         level = uint16_t(level) * (255 - t / 2) / 255;
       }
@@ -281,8 +283,8 @@ class BirdVoice {
         hz += flutter * 2;
         level = uint16_t(level) * (208 + flutter / 3) / 255;
       }
-      // A quieter second tone and a brief noisy onset are separate auditions.
-      secondToneMix = mode == Liquid ? 16 : mode == Textured ? 24 : 0;
+      // Accent notes use a quieter version of the older Liquid voice's second tone.
+      secondToneMix = mode == Liquid ? 16 : mode == Textured ? 24 : s.accent ? 8 : 0;
       noiseMix = noisyOnsets && mode == Textured && age < 4 ? (4 - age) * 6 : 0;
       hz = (hz * pitchScale + 500) / 1000;
       if (hz > 7000) { hz = 7000; frequencyLimited = true; }
@@ -341,6 +343,7 @@ class BirdVoice {
     bool trill;
     uint8_t trillRate;
     uint8_t tailStyle;
+    bool accent;
   } motif[8] = {};
   uint32_t rng, phase = 0, increment = 0, incrementTarget = 0;
   uint16_t pitchScale;
@@ -359,6 +362,7 @@ class BirdVoice {
   bool repeatMelody = true;
   bool motifComposition = false;
   bool avoidRecentMotifs = false;
+  bool callAccents = false;
   uint8_t freshSongPercent = 0;
   bool freshSong = false;
   int16_t motifRoot = 1800;
@@ -373,6 +377,14 @@ class BirdVoice {
   uint16_t age = 0;
   Profile mode = Soft;
   bool active = false;
+  void shapeAccent(Syllable &s, bool selected) {
+    s.accent = callAccents && selected && !s.trill;
+    if (!s.accent) return;
+    s.end = s.start - 90;
+    s.bend = 180;
+    s.ticks = 14 + s.ticks % 7;
+    s.tailStyle = 1;
+  }
   void composeFresh() {
     // Generate one phrase, then optionally replay it without composing an answer.
     heldSyllable = 255;
@@ -396,6 +408,7 @@ class BirdVoice {
       s.gap = pick(4) == 0 ? 16 + pick(23) : 3 + pick(10);
       s.level = 100 + pick(13);
       s.tailStyle = i == count - 1 && !s.trill ? 2 : 0;
+      shapeAccent(s, i == (ornament + 1) % count);
     }
   }
   void composeMotif(bool answer) {
@@ -454,7 +467,10 @@ class BirdVoice {
         s.trillRate = 20 + pick(7);
         if (s.trill) s.ticks = 86 + pick(33);
         s.tailStyle = 0;
+        s.accent = false;
         motif[i + cellLength] = s;
+        // Keep the opening cell intact; place its accent in the returning cell.
+        shapeAccent(motif[i + cellLength], i == (ornament + 1) % cellLength);
       }
       // The repeat changes only its last landing, preserving the recognisable cell.
       motif[count - 1].start += 45;

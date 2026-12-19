@@ -166,9 +166,10 @@ void checkMotifComposer() {
             << trilled << " trilled songs, peak " << peak << "/244\n";
 }
 
-void checkFreshSongs(bool variety = false) {
+void checkFreshSongs(bool variety = false, bool character = false) {
   ara::BirdVoice voice(20261206);
   voice.setMotifComposition(true);
+  voice.setCallAccents(character);
   voice.setFreshSongPercent(variety ? 50 : 20);
   voice.setMotifRepeatPrevention(variety);
   voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
@@ -201,6 +202,8 @@ void checkFreshSongs(bool variety = false) {
       const unsigned part = voice.currentRendition() - 1;
       parts |= 1u << (voice.currentRendition() - 1);
       voice.control();
+      if (character && voice.selectedProfile() >= ara::BirdVoice::Song && voice.pitchWasLimited())
+        throw std::runtime_error("Chirp accent reached the pitch limiter");
       if (single) phrases[part].push_back({{voice.targetFrequencyHz(), voice.targetLevelQ8()}});
       if (single && voice.targetLevelQ8() && (voice.pitchWasLimited()
           || voice.targetFrequencyHz() < 1800 || voice.targetFrequencyHz() > 6500))
@@ -234,9 +237,10 @@ void checkFreshSongs(bool variety = false) {
 }
 
 void renderMelodySession(const std::string &directory, uint32_t seed, bool motifs = false,
-                         bool mixed = false, bool variety = false) {
+                         bool mixed = false, bool variety = false, bool character = false) {
   ara::BirdVoice voice(seed);
   voice.setMotifComposition(motifs);
+  voice.setCallAccents(character);
   voice.setGainPercent(variety ? 430 : 350);
   voice.setMotifRepeatPrevention(variety);
   voice.setNoisyOnsets(false);
@@ -308,13 +312,14 @@ int main(int argc, char **argv) {
   const bool motifs = argc >= 3 && std::string(argv[2]) == "--motifs";
   const bool mixed = argc >= 3 && std::string(argv[2]) == "--mixed";
   const bool variety = argc >= 3 && std::string(argv[2]) == "--variety";
-  if (argc == 4 && !session && !motifs && !mixed && !variety) return 2;
-  if (motifs || mixed || variety) checkMotifComposer();
+  const bool character = argc >= 3 && std::string(argv[2]) == "--character";
+  if (argc == 4 && !session && !motifs && !mixed && !variety && !character) return 2;
+  if (motifs || mixed || variety || character) checkMotifComposer();
   if (mixed) checkFreshSongs();
-  if (variety) checkFreshSongs(true);
-  if (session || motifs || mixed || variety)
+  if (variety || character) checkFreshSongs(true, character);
+  if (session || motifs || mixed || variety || character)
     renderMelodySession(directory, argc == 4 ? std::stoul(argv[3]) : 20261124,
-                        motifs || mixed || variety, mixed, variety);
+                        motifs || mixed || variety || character, mixed, variety || character, character);
   else if (registers) renderRegisterPreviews(directory);
   else if (songs) renderSongPreviews(directory);
   else {
