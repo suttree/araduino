@@ -2,6 +2,22 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## More call variety and a 75% singing chance
+
+Each song chooses among plain notes, upward scoops, falling chirps and short two-pitch flicks. The same choice cannot follow itself on consecutive songs. Plain songs give the accents a break. The three accent choices keep the brief second tone from the preceding audition. Trills retain their current sound and placement; fresh repeats preserve the selected accents exactly.
+
+The familiar repertoire now has sixteen cells, previously eight. Selection still excludes the last three familiar cells. Fresh melodies continue to generate their own notes. The 50/50 composition mix, 60% fresh-repeat chance, registers and 430% gain are unchanged.
+
+The singing chance rises from 50% to 75% at each attempt. Waits remain uniformly distributed between 5 and 12 minutes. This brings the average gap between songs to approximately 11.3 minutes, previously 17 minutes. Skipped attempts can still produce longer gaps. Ara still sings once on startup.
+
+The [44-second audition](../../output/birdsong-varied-calls/ara-motif-session-52efc5202fb1.mp3) includes all four choices. Examples start with plain notes at 0:00, falling chirps at 0:04.8, pitch flicks at 0:09.5 and upward scoops at 0:15.4. The adjacent CSV records each choice as `accent_style`, with 0 for plain, 1 for scoop, 2 for fall and 3 for flick. The reel illustrates alternating familiar and fresh songs and shortens the silence between them.
+
+```sh
+python3 tools/audio/render.py --character --seed 20261212 --output output/birdsong-varied-calls
+```
+
+The 1000-song check selected 238 plain, 245 scoop, 261 fall and 256 flick choices, with no consecutive repetition. All sixteen familiar cells appeared without repeating within three selections. It generated 485 fresh melodies, including 311 exact repeats. Completion, pitch, output range and return to silence checks passed, as did the existing regressions with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit output limiter. The Uno-compatible build uses 11798 bytes of flash and 945 bytes of static RAM. This revision has not been uploaded.
+
 ## Brief call accents audition
 
 The owner likes the current songs but misses the character of Ara's earlier sound-effect-like calls. This revision adds a short chirp accent to one non-trilled note in each fresh phrase and one note in the returning cell of each familiar phrase. The familiar opening cell keeps its current shape. Accents rise quickly and fall, last approximately 55 to 78 milliseconds before any answer-ending extension, and have a faster attack and release. A second tone at three quarters of the main frequency contributes 6.25% of the accent's waveform mix. Other notes retain the current voice. Trills are never replaced with accents.

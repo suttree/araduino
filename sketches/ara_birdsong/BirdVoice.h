@@ -34,6 +34,7 @@ class BirdVoice {
   void setMotifComposition(bool enabled) { motifComposition = enabled; }
   void setMotifRepeatPrevention(bool enabled) { avoidRecentMotifs = enabled; }
   void setCallAccents(bool enabled) { callAccents = enabled; }
+  uint8_t selectedAccentStyle() const { return accentStyle; }
   void setFreshSongPercent(uint8_t percent) { freshSongPercent = percent > 100 ? 100 : percent; }
   bool isFreshSong() const { return freshSong; }
   void setGainPercent(uint16_t percent) {
@@ -87,6 +88,11 @@ class BirdVoice {
     if (freshSong && profile < Song) profile = Song;
     repeatMelody = pick(5) < 3;
     if (motifComposition && profile >= Song && !freshSong) repeatMelody = false;
+    if (callAccents) {
+      accentStyle = pick(lastAccentStyle == 255 ? 4 : 3);
+      if (lastAccentStyle != 255 && accentStyle >= lastAccentStyle) ++accentStyle;
+      lastAccentStyle = accentStyle;
+    }
     beginPhrase(profile, false);
   }
  private:
@@ -249,7 +255,10 @@ class BirdVoice {
       const uint16_t t = uint32_t(age) * 255 / (ticks - 1);
       // Keep the fraction until after multiplication by the bend depth.
       int32_t hz = s.start + int32_t(s.end - s.start) * t / 255;
-      if ((mode >= Chirps && mode < Song) || s.accent) {
+      if (s.accent == 3) {
+        // A brief two-pitch flick, smoothed by the normal control ramp.
+        hz = s.start + (t < 112 ? 70 : -80);
+      } else if ((mode >= Chirps && mode < Song) || s.accent) {
         // Reach the high point early, then fall for the rest of the chirp.
         const uint16_t contour = t < 48 ? t * 255 / 48 : (255 - t) * 255 / 207;
         hz += int32_t(s.bend) * contour / 255;
@@ -343,7 +352,7 @@ class BirdVoice {
     bool trill;
     uint8_t trillRate;
     uint8_t tailStyle;
-    bool accent;
+    uint8_t accent;
   } motif[8] = {};
   uint32_t rng, phase = 0, increment = 0, incrementTarget = 0;
   uint16_t pitchScale;
@@ -363,6 +372,7 @@ class BirdVoice {
   bool motifComposition = false;
   bool avoidRecentMotifs = false;
   bool callAccents = false;
+  uint8_t accentStyle = 0, lastAccentStyle = 255;
   uint8_t freshSongPercent = 0;
   bool freshSong = false;
   int16_t motifRoot = 1800;
@@ -378,11 +388,11 @@ class BirdVoice {
   Profile mode = Soft;
   bool active = false;
   void shapeAccent(Syllable &s, bool selected) {
-    s.accent = callAccents && selected && !s.trill;
+    s.accent = callAccents && selected && !s.trill ? accentStyle : 0;
     if (!s.accent) return;
-    s.end = s.start - 90;
-    s.bend = 180;
-    s.ticks = 14 + s.ticks % 7;
+    s.end = s.start - (s.accent == 2 ? 140 : 90);
+    s.bend = s.accent == 2 ? -130 : 180;
+    s.ticks = (s.accent == 3 ? 22 : 14) + s.ticks % 7;
     s.tailStyle = 1;
   }
   void composeFresh() {
@@ -417,16 +427,18 @@ class BirdVoice {
     static const uint16_t ratios[] ARA_FLASH = {908, 1000, 1081, 1217, 1309};
     static const uint8_t cells[][4] ARA_FLASH = {
       {1, 3, 1, 2}, {2, 0, 2, 1}, {1, 4, 2, 3}, {3, 1, 3, 0},
-      {1, 2, 0, 2}, {2, 4, 1, 3}, {3, 0, 2, 1}, {1, 0, 3, 2}
+      {1, 2, 0, 2}, {2, 4, 1, 3}, {3, 0, 2, 1}, {1, 0, 3, 2},
+      {2, 1, 4, 0}, {0, 3, 1, 4}, {4, 2, 0, 1}, {1, 4, 0, 2},
+      {3, 2, 4, 1}, {0, 2, 3, 1}, {2, 4, 0, 3}, {4, 1, 3, 0}
     };
     heldSyllable = 255;
     if (!answer) {
       if (avoidRecentMotifs) {
-        uint8_t available = 8;
+        uint8_t available = callAccents ? 16 : 8;
         for (uint8_t i = 0; i < 3; ++i)
           if (recentMotifs[i] != 255) --available;
         uint8_t choice = pick(available);
-        for (melodyVariant = 0; melodyVariant < 8; ++melodyVariant) {
+        for (melodyVariant = 0; melodyVariant < (callAccents ? 16 : 8); ++melodyVariant) {
           if (melodyVariant == recentMotifs[0] || melodyVariant == recentMotifs[1]
               || melodyVariant == recentMotifs[2]) continue;
           if (choice-- == 0) break;
@@ -435,7 +447,7 @@ class BirdVoice {
         recentMotifs[1] = recentMotifs[0];
         recentMotifs[0] = melodyVariant;
       } else {
-        melodyVariant = pick(8);
+        melodyVariant = pick(callAccents ? 16 : 8);
       }
       motifRoot = 1650 + pick(221);
       const uint8_t cellLength = 2 + pick(3);

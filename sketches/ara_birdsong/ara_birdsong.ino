@@ -7,6 +7,7 @@ static_assert(MOZZI_PWM_RATE == 32768, "High gain requires the default Uno PWM c
 constexpr uint16_t CONTROL_RATE_HZ = 256;
 constexpr unsigned long MIN_SING_ATTEMPT_INTERVAL_MS = 5UL * 60UL * 1000UL;
 constexpr unsigned long MAX_SING_ATTEMPT_INTERVAL_MS = 12UL * 60UL * 1000UL;
+constexpr uint8_t SING_ATTEMPT_CHANCE_PERCENT = 75;
 // 100 is the original preview level. Use the Uno's wider PWM output range.
 constexpr uint16_t OUTPUT_GAIN_PERCENT = 430;
 // Disable the experimental noisy onset while testing physical playback.
@@ -31,7 +32,7 @@ void updateControl() {
   const unsigned long now = millis();
   if (!voice.busy() && now - lastAttempt >= attemptInterval) {
     scheduleAttempt(now);
-    if (random(2) == 0) voice.triggerRandom();
+    if (random(100) < SING_ATTEMPT_CHANCE_PERCENT) voice.triggerRandom();
   }
   voice.control();
 }

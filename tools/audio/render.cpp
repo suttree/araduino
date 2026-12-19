@@ -177,15 +177,24 @@ void checkFreshSongs(bool variety = false, bool character = false) {
   voice.setNoisyOnsets(false);
   unsigned fresh = 0, repeatedFresh = 0;
   unsigned peak = 0, cells = 0;
+  unsigned styles[4] = {};
+  uint8_t previousStyle = 255;
   uint8_t recent[3] = {255, 255, 255};
   const unsigned songs = variety ? 1000 : 500;
   for (unsigned song = 0; song < songs; ++song) {
     voice.triggerRandom();
     const bool single = voice.isFreshSong();
     fresh += single;
+    if (character) {
+      const uint8_t style = voice.selectedAccentStyle();
+      if (style >= 4 || style == previousStyle)
+        throw std::runtime_error("Accent style repeated across consecutive songs");
+      ++styles[style];
+      previousStyle = style;
+    }
     if (variety && !single && voice.selectedProfile() >= ara::BirdVoice::Song) {
       const uint8_t cell = voice.selectedMotif();
-      if (cell >= 8 || cell == recent[0] || cell == recent[1] || cell == recent[2])
+      if (cell >= (character ? 16 : 8) || cell == recent[0] || cell == recent[1] || cell == recent[2])
         throw std::runtime_error("Familiar motif repeated within three selections");
       cells |= 1u << cell;
       recent[2] = recent[1]; recent[1] = recent[0]; recent[0] = cell;
@@ -226,14 +235,22 @@ void checkFreshSongs(bool variety = false, bool character = false) {
   }
   if (fresh < (variety ? 430u : 70u) || fresh > (variety ? 570u : 130u))
     throw std::runtime_error("Fresh song selection differs from the configured mix");
-  if (variety && cells != 255) throw std::runtime_error("Familiar repertoire lost a motif");
+  if (variety && cells != (character ? 65535u : 255u))
+    throw std::runtime_error("Familiar repertoire lost a motif");
+  if (character) {
+    for (unsigned count : styles)
+      if (count < 150 || count > 350)
+        throw std::runtime_error("Accent styles did not exercise the full range");
+    std::cout << "Accent styles: plain=" << styles[0] << ", scoop=" << styles[1]
+              << ", fall=" << styles[2] << ", pitch flick=" << styles[3] << '\n';
+  }
   if (repeatedFresh * 100 < fresh * 45 || repeatedFresh * 100 > fresh * 75)
     throw std::runtime_error("Fresh repeat selection differs from sixty percent");
   std::cout << "Passed " << songs << " mixed songs: " << fresh << " fresh melodies, "
             << repeatedFresh << " repeated exactly; "
             << songs - fresh << " existing songs; peak " << peak << "/244; "
             << "completion, output and pitch checks passed"
-            << (variety ? "; all eight familiar cells, no repeats within three selections" : "") << '\n';
+            << (variety ? "; full familiar repertoire, no repeats within three selections" : "") << '\n';
 }
 
 void renderMelodySession(const std::string &directory, uint32_t seed, bool motifs = false,
@@ -255,7 +272,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
     ++frame;
   };
   std::ofstream report(directory + (motifs ? "/motif-session.csv" : "/melody-session.csv"));
-  report << "song,start_seconds,duration_seconds,profile,motif,register,max_rendition,seed,held_start_seconds,held_duration_seconds,repeats_melody,second_start_seconds,second_motif,min_hz,max_hz,composition\n";
+  report << "song,start_seconds,duration_seconds,profile,motif,register,max_rendition,seed,held_start_seconds,held_duration_seconds,repeats_melody,second_start_seconds,second_motif,min_hz,max_hz,composition,accent_style\n";
   // Showcase the melodic repertoire; this order is illustrative, not a random-frequency sample.
   const ara::BirdVoice::Profile examples[] = {ara::BirdVoice::Song, ara::BirdVoice::TrillSong,
       ara::BirdVoice::Song, ara::BirdVoice::TrillSong, ara::BirdVoice::Song,
@@ -293,7 +310,8 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
            << ',' << seed << ',' << (heldFrames ? double(heldStart) / 16384 : -1)
            << ',' << double(heldFrames) / 16384 << ',' << voice.repeatsMelody()
            << ',' << (secondStart ? double(secondStart) / 16384 : -1) << ',' << unsigned(voice.selectedMotif())
-           << ',' << minimumHz << ',' << maximumHz << ',' << (voice.isFreshSong() ? "fresh" : "existing") << '\n';
+           << ',' << minimumHz << ',' << maximumHz << ',' << (voice.isFreshSong() ? "fresh" : "existing")
+           << ',' << unsigned(voice.selectedAccentStyle()) << '\n';
     if (song < 9) for (unsigned gap = 0; gap < 2 * 16384; ++gap) step();
   }
   for (unsigned tail = 0; tail < 16384; ++tail) step();
