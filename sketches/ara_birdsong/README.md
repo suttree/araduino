@@ -16,7 +16,7 @@ The [44-second audition](../../output/birdsong-varied-calls/ara-motif-session-52
 python3 tools/audio/render.py --character --seed 20261212 --output output/birdsong-varied-calls
 ```
 
-The 1000-song check selected 238 plain, 245 scoop, 261 fall and 256 flick choices, with no consecutive repetition. All sixteen familiar cells appeared without repeating within three selections. It generated 485 fresh melodies, including 311 exact repeats. Completion, pitch, output range and return to silence checks passed, as did the existing regressions with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit output limiter. The Uno-compatible build uses 11798 bytes of flash and 945 bytes of static RAM. This revision has not been uploaded.
+The 1000-song check selected 238 plain, 245 scoop, 261 fall and 256 flick choices, with no consecutive repetition. All sixteen familiar cells appeared without repeating within three selections. It generated 485 fresh melodies, including 311 exact repeats. Completion, pitch, output range and return to silence checks passed, as did the existing regressions with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit output limiter. The Uno-compatible build uses 11798 bytes of flash and 945 bytes of static RAM. Firmware from commit `6edf44d` was uploaded to Ara through `/dev/cu.usbserial-10`. avrdude verified all 11798 bytes by flash readback. Physical listening to this upload remains unconfirmed.
 
 ## Brief call accents audition
 
