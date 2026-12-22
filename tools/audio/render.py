@@ -18,7 +18,7 @@ group.add_argument('--registers', action='store_true', help='Compare current son
 group.add_argument('--session', action='store_true', help='Showcase ten melodies at the agreed register settings and 350% gain')
 group.add_argument('--mixed', action='store_true', help='Audition eight existing songs and two fresh single phrases')
 group.add_argument('--variety', action='store_true', help='Audition five familiar songs and five fresh melodies at 430% gain')
-group.add_argument('--character', action='store_true', help='Audition brief chirp accents within the current melodies')
+group.add_argument('--character', action='store_true', help='Audition chirp accents and varied phrasing within the current melodies')
 group.add_argument('--motifs', action='store_true', help='Audition the experimental motif composer without changing the sketch')
 args = parser.parse_args()
 if args.seed is not None and (not (args.session or args.motifs or args.mixed or args.variety or args.character) or not 0 <= args.seed <= 0xffffffff):

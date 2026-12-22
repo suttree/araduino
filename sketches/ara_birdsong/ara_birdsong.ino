@@ -5,9 +5,9 @@ static_assert(AUDIO_RATE == 16384, "This voice requires 16384 Hz audio.");
 static_assert(MOZZI_AUDIO_BIAS == 244, "High gain requires the default Uno PWM output range.");
 static_assert(MOZZI_PWM_RATE == 32768, "High gain requires the default Uno PWM carrier rate.");
 constexpr uint16_t CONTROL_RATE_HZ = 256;
-constexpr unsigned long MIN_SING_ATTEMPT_INTERVAL_MS = 5UL * 60UL * 1000UL;
-constexpr unsigned long MAX_SING_ATTEMPT_INTERVAL_MS = 12UL * 60UL * 1000UL;
-constexpr uint8_t SING_ATTEMPT_CHANCE_PERCENT = 75;
+constexpr unsigned long MIN_SING_ATTEMPT_INTERVAL_MS = 4UL * 60UL * 1000UL;
+constexpr unsigned long MAX_SING_ATTEMPT_INTERVAL_MS = 10UL * 60UL * 1000UL;
+constexpr uint8_t SING_ATTEMPT_CHANCE_PERCENT = 80;
 // 100 is the original preview level. Use the Uno's wider PWM output range.
 constexpr uint16_t OUTPUT_GAIN_PERCENT = 430;
 // Disable the experimental noisy onset while testing physical playback.
@@ -55,6 +55,7 @@ void setup() {
   voice.setNoisyOnsets(NOISY_ONSETS);
   voice.setMotifComposition(true);
   voice.setCallAccents(true);
+  voice.setLivelyPhrasing(true);
   voice.setMotifRepeatPrevention(true);
   voice.setFreshSongPercent(50);
   voice.setRegisterChoices(LOWER_REGISTER_SEMITONES, MIDDLE_REGISTER_SEMITONES,

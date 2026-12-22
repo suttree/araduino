@@ -170,6 +170,7 @@ void checkFreshSongs(bool variety = false, bool character = false) {
   ara::BirdVoice voice(20261206);
   voice.setMotifComposition(true);
   voice.setCallAccents(character);
+  voice.setLivelyPhrasing(character);
   voice.setFreshSongPercent(variety ? 50 : 20);
   voice.setMotifRepeatPrevention(variety);
   voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
@@ -178,6 +179,8 @@ void checkFreshSongs(bool variety = false, bool character = false) {
   unsigned fresh = 0, repeatedFresh = 0;
   unsigned peak = 0, cells = 0;
   unsigned styles[4] = {};
+  unsigned paces[3] = {};
+  uint8_t previousPace = 255;
   uint8_t previousStyle = 255;
   uint8_t recent[3] = {255, 255, 255};
   const unsigned songs = variety ? 1000 : 500;
@@ -186,6 +189,11 @@ void checkFreshSongs(bool variety = false, bool character = false) {
     const bool single = voice.isFreshSong();
     fresh += single;
     if (character) {
+      const uint8_t pace = voice.selectedPhrasing();
+      if (pace >= 3 || pace == previousPace)
+        throw std::runtime_error("Phrasing repeated across consecutive songs");
+      ++paces[pace];
+      previousPace = pace;
       const uint8_t style = voice.selectedAccentStyle();
       if (style >= 4 || style == previousStyle)
         throw std::runtime_error("Accent style repeated across consecutive songs");
@@ -238,6 +246,11 @@ void checkFreshSongs(bool variety = false, bool character = false) {
   if (variety && cells != (character ? 65535u : 255u))
     throw std::runtime_error("Familiar repertoire lost a motif");
   if (character) {
+    for (unsigned count : paces)
+      if (count < 250 || count > 420)
+        throw std::runtime_error("Phrasing did not exercise all three paces");
+    std::cout << "Phrasing: relaxed=" << paces[0] << ", steady=" << paces[1]
+              << ", brisk=" << paces[2] << '\n';
     for (unsigned count : styles)
       if (count < 150 || count > 350)
         throw std::runtime_error("Accent styles did not exercise the full range");
@@ -258,6 +271,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
   ara::BirdVoice voice(seed);
   voice.setMotifComposition(motifs);
   voice.setCallAccents(character);
+  voice.setLivelyPhrasing(character);
   voice.setGainPercent(variety ? 430 : 350);
   voice.setMotifRepeatPrevention(variety);
   voice.setNoisyOnsets(false);
@@ -272,7 +286,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
     ++frame;
   };
   std::ofstream report(directory + (motifs ? "/motif-session.csv" : "/melody-session.csv"));
-  report << "song,start_seconds,duration_seconds,profile,motif,register,max_rendition,seed,held_start_seconds,held_duration_seconds,repeats_melody,second_start_seconds,second_motif,min_hz,max_hz,composition,accent_style\n";
+  report << "song,start_seconds,duration_seconds,profile,motif,register,max_rendition,seed,held_start_seconds,held_duration_seconds,repeats_melody,second_start_seconds,second_motif,min_hz,max_hz,composition,accent_style,phrasing\n";
   // Showcase the melodic repertoire; this order is illustrative, not a random-frequency sample.
   const ara::BirdVoice::Profile examples[] = {ara::BirdVoice::Song, ara::BirdVoice::TrillSong,
       ara::BirdVoice::Song, ara::BirdVoice::TrillSong, ara::BirdVoice::Song,
@@ -311,7 +325,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
            << ',' << double(heldFrames) / 16384 << ',' << voice.repeatsMelody()
            << ',' << (secondStart ? double(secondStart) / 16384 : -1) << ',' << unsigned(voice.selectedMotif())
            << ',' << minimumHz << ',' << maximumHz << ',' << (voice.isFreshSong() ? "fresh" : "existing")
-           << ',' << unsigned(voice.selectedAccentStyle()) << '\n';
+           << ',' << unsigned(voice.selectedAccentStyle()) << ',' << unsigned(voice.selectedPhrasing()) << '\n';
     if (song < 9) for (unsigned gap = 0; gap < 2 * 16384; ++gap) step();
   }
   for (unsigned tail = 0; tail < 16384; ++tail) step();

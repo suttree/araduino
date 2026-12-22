@@ -35,6 +35,8 @@ class BirdVoice {
   void setMotifRepeatPrevention(bool enabled) { avoidRecentMotifs = enabled; }
   void setCallAccents(bool enabled) { callAccents = enabled; }
   uint8_t selectedAccentStyle() const { return accentStyle; }
+  void setLivelyPhrasing(bool enabled) { livelyPhrasing = enabled; }
+  uint8_t selectedPhrasing() const { return phrasing; }
   void setFreshSongPercent(uint8_t percent) { freshSongPercent = percent > 100 ? 100 : percent; }
   bool isFreshSong() const { return freshSong; }
   void setGainPercent(uint16_t percent) {
@@ -92,6 +94,11 @@ class BirdVoice {
       accentStyle = pick(lastAccentStyle == 255 ? 4 : 3);
       if (lastAccentStyle != 255 && accentStyle >= lastAccentStyle) ++accentStyle;
       lastAccentStyle = accentStyle;
+    }
+    if (livelyPhrasing) {
+      phrasing = pick(lastPhrasing == 255 ? 3 : 2);
+      if (lastPhrasing != 255 && phrasing >= lastPhrasing) ++phrasing;
+      lastPhrasing = phrasing;
     }
     beginPhrase(profile, false);
   }
@@ -372,6 +379,8 @@ class BirdVoice {
   bool motifComposition = false;
   bool avoidRecentMotifs = false;
   bool callAccents = false;
+  bool livelyPhrasing = false;
+  uint8_t phrasing = 1, lastPhrasing = 255;
   uint8_t accentStyle = 0, lastAccentStyle = 255;
   uint8_t freshSongPercent = 0;
   bool freshSong = false;
@@ -394,6 +403,14 @@ class BirdVoice {
     s.bend = s.accent == 2 ? -130 : 180;
     s.ticks = (s.accent == 3 ? 22 : 14) + s.ticks % 7;
     s.tailStyle = 1;
+  }
+  void shapeRhythm(Syllable &s, uint8_t position) {
+    if (!livelyPhrasing) return;
+    // Keep each song at one pace, with a little uneven spacing between notes.
+    const uint8_t percent = phrasing == 0 ? 112 : phrasing == 1 ? 100 : 88;
+    s.ticks = (uint16_t(s.ticks) * percent + 50) / 100;
+    s.gap = (uint16_t(s.gap) * percent + 50) / 100;
+    if (s.gap < 14) s.gap += (position + phrasing) % 3 * 2;
   }
   void composeFresh() {
     // Generate one phrase, then optionally replay it without composing an answer.
@@ -419,6 +436,7 @@ class BirdVoice {
       s.level = 100 + pick(13);
       s.tailStyle = i == count - 1 && !s.trill ? 2 : 0;
       shapeAccent(s, i == (ornament + 1) % count);
+      shapeRhythm(s, i);
     }
   }
   void composeMotif(bool answer) {
@@ -483,6 +501,8 @@ class BirdVoice {
         motif[i + cellLength] = s;
         // Keep the opening cell intact; place its accent in the returning cell.
         shapeAccent(motif[i + cellLength], i == (ornament + 1) % cellLength);
+        shapeRhythm(s, i);
+        shapeRhythm(motif[i + cellLength], i);
       }
       // The repeat changes only its last landing, preserving the recognisable cell.
       motif[count - 1].start += 45;

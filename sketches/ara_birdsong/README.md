@@ -2,6 +2,22 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## More life and more frequent singing, 22 December
+
+Songs now alternate randomly among relaxed, steady and brisk phrasing. Note durations use 112%, 100% or 88% of their previous lengths, with small changes to the gaps between notes. Consecutive songs cannot choose the same pace. Familiar cells retain their repeated rhythm, and fresh repeats preserve their notes, timing, accents and trills exactly. The 50/50 composition mix, sixteen familiar cells, four accent styles, pitch registers and 430% gain remain in use.
+
+Each singing attempt now has an 80% chance of singing, previously 75%. Each wait is drawn uniformly between 4 and 10 minutes, previously 5 and 12 minutes. The expected gap between songs is approximately 8.75 minutes, previously 11.33 minutes. Skipped attempts can produce longer gaps. Ara still sings once on startup.
+
+The [47-second audition](../../output/birdsong-life-20261222/ara-motif-session-21ab52910cea.mp3) alternates familiar and fresh songs with shortened silences. The adjacent CSV records `phrasing` as 0 for relaxed, 1 for steady and 2 for brisk. This demonstrates the song choices rather than their probabilities or real singing schedule.
+
+```sh
+python3 tools/audio/render.py --character --seed 20261222 --output output/birdsong-life-20261222
+```
+
+The 1000-song check selected 319 relaxed, 341 steady and 340 brisk songs without consecutive pace repetition. All sixteen familiar cells and four accent styles appeared. It generated 530 fresh melodies, including 337 exact repeats. Completion, pitch, output range and return to silence checks passed, alongside the existing regressions with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit limiter. The AVR audio function still has no division helpers.
+
+The Uno build uses 12010 bytes of flash and 948 bytes of static RAM. This version has not been uploaded. Physical playback and runtime timing remain untested.
+
 ## More call variety and a 75% singing chance
 
 Each song chooses among plain notes, upward scoops, falling chirps and short two-pitch flicks. The same choice cannot follow itself on consecutive songs. Plain songs give the accents a break. The three accent choices keep the brief second tone from the preceding audition. Trills retain their current sound and placement; fresh repeats preserve the selected accents exactly.
