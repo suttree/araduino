@@ -2,6 +2,20 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Stop familiar melodies after two passes, 22 December
+
+A familiar song already sings its short cell twice within its opening phrase. Previously, a related answering phrase played the pair again, producing four similar passes. Familiar songs now stop after the opening pair. The second pass retains its existing accent and small pitch change at the end.
+
+Fresh melodies retain their 60% chance of two identical renditions and 40% chance of one. The varied phrasing, trills, pitch registers, 430% gain and 80% singing chance every 4 to 10 minutes remain in use.
+
+The [38-second audition](../../output/birdsong-two-passes-20261222/ara-motif-session-97fe87833571.mp3) alternates shortened familiar songs and fresh melodies. Its adjacent CSV records one rendition for each familiar song, containing its two cell passes.
+
+```sh
+python3 tools/audio/render.py --character --seed 20261222 --output output/birdsong-two-passes-20261222
+```
+
+The 300-song familiar-composer check confirms completion after the opening pair, pitch range, trills, return to silence and restart. The 1000-song mixed check passed with 484 fresh melodies, including 304 exact repeats, all sixteen familiar cells and all three paces. Existing regression checks passed with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit limiter. The Uno build uses 11900 bytes of flash and 948 bytes of static RAM. This version has not been uploaded.
+
 ## More life and more frequent singing, 22 December
 
 Songs now alternate randomly among relaxed, steady and brisk phrasing. Note durations use 112%, 100% or 88% of their previous lengths, with small changes to the gaps between notes. Consecutive songs cannot choose the same pace. Familiar cells retain their repeated rhythm, and fresh repeats preserve their notes, timing, accents and trills exactly. The 50/50 composition mix, sixteen familiar cells, four accent styles, pitch registers and 430% gain remain in use.

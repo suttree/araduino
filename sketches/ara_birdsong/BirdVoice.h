@@ -52,7 +52,11 @@ class BirdVoice {
       if (motif[i].trill && i != heldSyllable) return true;
     return false;
   }
-  uint8_t selectedRenditions() const { return freshSong && !repeatMelody ? 1 : 2; }
+  uint8_t selectedRenditions() const {
+    // Familiar phrases already contain the cell twice. Do not replay the pair.
+    if (motifComposition && mode >= Song && !freshSong) return 1;
+    return freshSong && !repeatMelody ? 1 : 2;
+  }
   uint8_t currentRendition() const { return count ? index / count + 1 : 0; }
   void triggerRandom() {
     if (active) return;
@@ -127,7 +131,7 @@ class BirdVoice {
     mode = profile;
     if (motifComposition && profile >= Song) {
       if (freshSong) composeFresh();
-      else composeMotif(second);
+      else composeMotif();
       index = second ? count : 0;
       age = 0;
       active = true;
@@ -439,7 +443,7 @@ class BirdVoice {
       shapeRhythm(s, i);
     }
   }
-  void composeMotif(bool answer) {
+  void composeMotif() {
     // A small pitch vocabulary and a rhythmic cell shared across the whole song.
     // Uneven intervals avoid a fixed musical scale while preserving each cell.
     static const uint16_t ratios[] ARA_FLASH = {908, 1000, 1081, 1217, 1309};
@@ -450,80 +454,63 @@ class BirdVoice {
       {3, 2, 4, 1}, {0, 2, 3, 1}, {2, 4, 0, 3}, {4, 1, 3, 0}
     };
     heldSyllable = 255;
-    if (!answer) {
-      if (avoidRecentMotifs) {
-        uint8_t available = callAccents ? 16 : 8;
-        for (uint8_t i = 0; i < 3; ++i)
-          if (recentMotifs[i] != 255) --available;
-        uint8_t choice = pick(available);
-        for (melodyVariant = 0; melodyVariant < (callAccents ? 16 : 8); ++melodyVariant) {
-          if (melodyVariant == recentMotifs[0] || melodyVariant == recentMotifs[1]
-              || melodyVariant == recentMotifs[2]) continue;
-          if (choice-- == 0) break;
-        }
-        recentMotifs[2] = recentMotifs[1];
-        recentMotifs[1] = recentMotifs[0];
-        recentMotifs[0] = melodyVariant;
-      } else {
-        melodyVariant = pick(callAccents ? 16 : 8);
+    if (avoidRecentMotifs) {
+      uint8_t available = callAccents ? 16 : 8;
+      for (uint8_t i = 0; i < 3; ++i)
+        if (recentMotifs[i] != 255) --available;
+      uint8_t choice = pick(available);
+      for (melodyVariant = 0; melodyVariant < (callAccents ? 16 : 8); ++melodyVariant) {
+        if (melodyVariant == recentMotifs[0] || melodyVariant == recentMotifs[1]
+            || melodyVariant == recentMotifs[2]) continue;
+        if (choice-- == 0) break;
       }
-      motifRoot = 1650 + pick(221);
-      const uint8_t cellLength = 2 + pick(3);
-      count = cellLength * 2;
-      const uint8_t pulse = 21 + pick(10);
-      const uint8_t shape = pick(3);
-      const bool trill = mode == TrillSong || pick(100) < 65;
-      const uint8_t ornament = pick(cellLength);
-      phraseBreath = 45 + pick(31);
-      for (uint8_t i = 0; i < cellLength; ++i) {
-#ifdef __AVR__
-        const uint8_t degree = pgm_read_byte(&cells[melodyVariant][i]);
-        const uint16_t ratio = pgm_read_word(&ratios[degree]);
-#else
-        const uint8_t degree = cells[melodyVariant][i];
-        const uint16_t ratio = ratios[degree];
-#endif
-        // Draw once per cell note, then copy it exactly into the repeat.
-        const int16_t pitch = int32_t(motifRoot) * ratio / 1000 + int16_t(pick(45)) - 22;
-        Syllable &s = motif[i];
-        s.start = pitch + (shape == 0 ? -45 : shape == 1 ? 35 : -15);
-        s.end = pitch + (shape == 0 ? 20 : shape == 1 ? -35 : 15);
-        s.bend = shape == 2 ? 90 : 55;
-        // Repeat the rhythm with the notes. Cells can have two, three or four notes.
-        s.ticks = pulse + (i == cellLength - 1 ? pulse / 2 : 0);
-        s.gap = i == cellLength - 1 ? 24 + pick(13) : 5;
-        s.level = i == 0 ? 112 : 102;
-        s.trill = trill && i == ornament;
-        s.trillRate = 20 + pick(7);
-        if (s.trill) s.ticks = 86 + pick(33);
-        s.tailStyle = 0;
-        s.accent = false;
-        motif[i + cellLength] = s;
-        // Keep the opening cell intact; place its accent in the returning cell.
-        shapeAccent(motif[i + cellLength], i == (ornament + 1) % cellLength);
-        shapeRhythm(s, i);
-        shapeRhythm(motif[i + cellLength], i);
-      }
-      // The repeat changes only its last landing, preserving the recognisable cell.
-      motif[count - 1].start += 45;
-      motif[count - 1].end += 45;
-      motif[count - 1].gap = 8;
+      recentMotifs[2] = recentMotifs[1];
+      recentMotifs[1] = recentMotifs[0];
+      recentMotifs[0] = melodyVariant;
     } else {
-      // Recall the opening and keep the cell's intervals in a gently shifted answer.
-      // Avoid replacing every ending with the same long home note.
-      const uint8_t cellLength = count / 2;
-      const int16_t answerShift = int16_t(pick(81)) - 60;
-      for (uint8_t i = 0; i < count; ++i) {
-        motif[i].level -= 6;
-        if (i >= cellLength) {
-          motif[i].start += answerShift;
-          motif[i].end += answerShift;
-        }
-      }
-      Syllable &last = motif[count - 1];
-      last.ticks += 12;
-      last.tailStyle = last.trill ? 0 : 2;
+      melodyVariant = pick(callAccents ? 16 : 8);
     }
+    motifRoot = 1650 + pick(221);
+    const uint8_t cellLength = 2 + pick(3);
+    count = cellLength * 2;
+    const uint8_t pulse = 21 + pick(10);
+    const uint8_t shape = pick(3);
+    const bool trill = mode == TrillSong || pick(100) < 65;
+    const uint8_t ornament = pick(cellLength);
+    phraseBreath = 45 + pick(31);
+    for (uint8_t i = 0; i < cellLength; ++i) {
+#ifdef __AVR__
+      const uint8_t degree = pgm_read_byte(&cells[melodyVariant][i]);
+      const uint16_t ratio = pgm_read_word(&ratios[degree]);
+#else
+      const uint8_t degree = cells[melodyVariant][i];
+      const uint16_t ratio = ratios[degree];
+#endif
+      // Draw once per cell note, then copy it exactly into the repeat.
+      const int16_t pitch = int32_t(motifRoot) * ratio / 1000 + int16_t(pick(45)) - 22;
+      Syllable &s = motif[i];
+      s.start = pitch + (shape == 0 ? -45 : shape == 1 ? 35 : -15);
+      s.end = pitch + (shape == 0 ? 20 : shape == 1 ? -35 : 15);
+      s.bend = shape == 2 ? 90 : 55;
+      // Repeat the rhythm with the notes. Cells can have two, three or four notes.
+      s.ticks = pulse + (i == cellLength - 1 ? pulse / 2 : 0);
+      s.gap = i == cellLength - 1 ? 24 + pick(13) : 5;
+      s.level = i == 0 ? 112 : 102;
+      s.trill = trill && i == ornament;
+      s.trillRate = 20 + pick(7);
+      if (s.trill) s.ticks = 86 + pick(33);
+      s.tailStyle = 0;
+      s.accent = false;
+      motif[i + cellLength] = s;
+      // Keep the opening cell intact; place its accent in the returning cell.
+      shapeAccent(motif[i + cellLength], i == (ornament + 1) % cellLength);
+      shapeRhythm(s, i);
+      shapeRhythm(motif[i + cellLength], i);
+    }
+    // The repeat changes only its last landing, preserving the recognisable cell.
+    motif[count - 1].start += 45;
+    motif[count - 1].end += 45;
+    motif[count - 1].gap = 8;
   }
   uint8_t motifWeight(Profile profile, uint8_t variant) const {
     if (variant == recentMotifs[0] || variant == recentMotifs[1] || variant == recentMotifs[2]) return 0;
