@@ -16,7 +16,7 @@ python3 tools/audio/render.py --character --seed 20261222 --output output/birdso
 
 The 1000-song check selected 319 relaxed, 341 steady and 340 brisk songs without consecutive pace repetition. All sixteen familiar cells and four accent styles appeared. It generated 530 fresh melodies, including 337 exact repeats. Completion, pitch, output range and return to silence checks passed, alongside the existing regressions with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit limiter. The AVR audio function still has no division helpers.
 
-The Uno build uses 12010 bytes of flash and 948 bytes of static RAM. This version has not been uploaded. Physical playback and runtime timing remain untested.
+The Uno build uses 12010 bytes of flash and 948 bytes of static RAM. Firmware from commit `2da9364` was uploaded to Ara on 22 December 2026 through `/dev/cu.usbserial-10`. avrdude verified all 12010 bytes by flash readback. Physical listening to this upload and runtime timing remain unconfirmed.
 
 ## More call variety and a 75% singing chance
 
