@@ -14,7 +14,7 @@ The [38-second audition](../../output/birdsong-two-passes-20261222/ara-motif-ses
 python3 tools/audio/render.py --character --seed 20261222 --output output/birdsong-two-passes-20261222
 ```
 
-The 300-song familiar-composer check confirms completion after the opening pair, pitch range, trills, return to silence and restart. The 1000-song mixed check passed with 484 fresh melodies, including 304 exact repeats, all sixteen familiar cells and all three paces. Existing regression checks passed with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit limiter. The Uno build uses 11900 bytes of flash and 948 bytes of static RAM. This version has not been uploaded.
+The 300-song familiar-composer check confirms completion after the opening pair, pitch range, trills, return to silence and restart. The 1000-song mixed check passed with 484 fresh melodies, including 304 exact repeats, all sixteen familiar cells and all three paces. Existing regression checks passed with address and undefined-behavior sanitizers. Output peaked at 236 PWM units, below the 240-unit limiter. The Uno build uses 11900 bytes of flash and 948 bytes of static RAM. Firmware from commit `18d397c` was uploaded to Ara on 22 December 2026 through `/dev/cu.usbserial-110`. avrdude verified all 11900 bytes by flash readback. Physical listening to this upload and runtime timing remain unconfirmed.
 
 ## More life and more frequent singing, 22 December
 
