@@ -2,6 +2,12 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Slightly less frequent singing
+
+Each attempt now has a 75% chance of singing, previously 80%. Waits remain uniformly distributed between 4 and 10 minutes. The expected gap between songs increases from 8.75 to approximately 9.33 minutes, about 35 seconds longer. This produces approximately 6% fewer songs over time. Skipped attempts can produce longer gaps. Startup singing and song generation are unchanged.
+
+The Uno-compatible build passed, using 11900 bytes of flash and 948 bytes of static RAM. This revision has not been uploaded. No USB serial device was connected when the change was prepared.
+
 ## Stop familiar melodies after two passes, 22 December
 
 A familiar song already sings its short cell twice within its opening phrase. Previously, a related answering phrase played the pair again, producing four similar passes. Familiar songs now stop after the opening pair. The second pass retains its existing accent and small pitch change at the end.
