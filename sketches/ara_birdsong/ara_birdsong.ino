@@ -7,7 +7,7 @@ static_assert(MOZZI_PWM_RATE == 32768, "High gain requires the default Uno PWM c
 constexpr uint16_t CONTROL_RATE_HZ = 256;
 constexpr unsigned long MIN_SING_ATTEMPT_INTERVAL_MS = 4UL * 60UL * 1000UL;
 constexpr unsigned long MAX_SING_ATTEMPT_INTERVAL_MS = 10UL * 60UL * 1000UL;
-constexpr uint8_t SING_ATTEMPT_CHANCE_PERCENT = 70;
+constexpr uint8_t SING_ATTEMPT_CHANCE_PERCENT = 65;
 // 100 is the original preview level. Use the Uno's wider PWM output range.
 constexpr uint16_t OUTPUT_GAIN_PERCENT = 430;
 // Disable the experimental noisy onset while testing physical playback.
