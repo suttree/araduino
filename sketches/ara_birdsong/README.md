@@ -6,7 +6,7 @@ This sketch experiments with shaped whistles and repeated calls on the existing 
 
 Each attempt now has a 65% chance of singing, previously 70%. Waits remain uniformly distributed between 4 and 10 minutes. The expected gap between songs increases from 10 to approximately 10.77 minutes, about 46 seconds longer. This produces approximately 7% fewer songs over time. Skipped attempts can produce longer gaps. Startup singing and song generation are unchanged.
 
-The Uno-compatible build passed, using 11900 bytes of flash and 948 bytes of static RAM. This revision has not been uploaded. No USB serial device was connected when the change was prepared.
+The Uno-compatible build passed, using 11900 bytes of flash and 948 bytes of static RAM. Firmware from commit `8ae9153` was uploaded to Ara through `/dev/cu.usbserial-110`. avrdude verified all 11900 bytes by flash readback. Physical listening to this upload remains unconfirmed.
 
 ## Another small reduction in singing
 
