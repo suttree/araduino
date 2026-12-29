@@ -2,6 +2,22 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Occasional longer melody test, 29 December
+
+Each song has a 10% chance of using a longer melody. The longer melody develops a generated phrase over three sections. The middle section changes alternating pitches and reverses the bends. The final section settles lower, with longer notes and a quieter finish. Short breaths separate the sections. Trills and the current voice remain in use.
+
+The other 90% of songs retain the current familiar and fresh melody mix. The singing chance stays at 65% per attempt, with waits of 4 to 10 minutes and 430% gain. Set `setLongSongPercent(0)` to disable this test.
+
+The [53-second demo reel](../../output/birdsong-long-songs-20261229/ara-motif-session-fd71df43de93.mp3) includes two longer songs at 0:08 and 0:38. They last 7.72 and 7.19 seconds. The reel deliberately includes two longer songs among ten examples so both can be heard without waiting through normal intervals. The adjacent CSV records the exact starts and durations.
+
+```sh
+python3 tools/audio/render.py --long-songs --seed 20261229 --output output/birdsong-long-songs-20261229
+```
+
+A sanitizer check of 1000 songs selected 95 longer melodies, lasting 4.57 to 9.07 seconds. All songs completed, returned to silence, kept their selected register and stayed below the output limiter. Peak output was 236 PWM units. Existing familiar and fresh melody checks passed. With longer melodies disabled, the previous 22 December audition was reproduced byte for byte.
+
+The Uno build passed with 11922 bytes of flash and 1158 bytes of static RAM, leaving 890 bytes for local variables. This version has not been uploaded to Ara. The reel uses the shared firmware synthesizer and does not reproduce the physical speaker or enclosure.
+
 ## Singing chance reduced to 65%
 
 Each attempt now has a 65% chance of singing, previously 70%. Waits remain uniformly distributed between 4 and 10 minutes. The expected gap between songs increases from 10 to approximately 10.77 minutes, about 46 seconds longer. This produces approximately 7% fewer songs over time. Skipped attempts can produce longer gaps. Startup singing and song generation are unchanged.

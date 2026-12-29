@@ -18,12 +18,13 @@ group.add_argument('--registers', action='store_true', help='Compare current son
 group.add_argument('--session', action='store_true', help='Showcase ten melodies at the agreed register settings and 350% gain')
 group.add_argument('--mixed', action='store_true', help='Audition eight existing songs and two fresh single phrases')
 group.add_argument('--variety', action='store_true', help='Audition five familiar songs and five fresh melodies at 430% gain')
+group.add_argument('--long-songs', action='store_true', help='Audition occasional longer melodies among current songs')
 group.add_argument('--character', action='store_true', help='Audition chirp accents and varied phrasing within the current melodies')
 group.add_argument('--motifs', action='store_true', help='Audition the experimental motif composer without changing the sketch')
 args = parser.parse_args()
-if args.seed is not None and (not (args.session or args.motifs or args.mixed or args.variety or args.character) or not 0 <= args.seed <= 0xffffffff):
-    parser.error('--seed requires --session, --motifs, --mixed, --variety or --character and a value from 0 through 4294967295')
-default = ('output/birdsong-call-accents' if args.character else 'output/birdsong-variety-20261209' if args.variety else 'output/birdsong-mixed-20261206' if args.mixed else 'output/birdsong-motifs-20261205' if args.motifs else 'output/birdsong-session-20261124' if args.session else 'output/birdsong-registers' if args.registers else 'output/birdsong-songs' if args.songs
+if args.seed is not None and (not (args.session or args.motifs or args.mixed or args.variety or args.character or args.long_songs) or not 0 <= args.seed <= 0xffffffff):
+    parser.error('--seed requires --session, --motifs, --mixed, --variety or --character or --long-songs and a value from 0 through 4294967295')
+default = ('output/birdsong-long-songs-20261229' if args.long_songs else 'output/birdsong-call-accents' if args.character else 'output/birdsong-variety-20261209' if args.variety else 'output/birdsong-mixed-20261206' if args.mixed else 'output/birdsong-motifs-20261205' if args.motifs else 'output/birdsong-session-20261124' if args.session else 'output/birdsong-registers' if args.registers else 'output/birdsong-songs' if args.songs
            else 'output/birdsong-shapes' if args.variations else 'output/birdsong')
 output = (args.output or ROOT / default).resolve()
 output.mkdir(parents=True, exist_ok=True)
@@ -40,9 +41,9 @@ with tempfile.TemporaryDirectory(prefix='ara-audio-') as temporary:
                     '-fsanitize=undefined,address', '-I', str(build),
                     '-I', str(ROOT / 'sketches/libraries/Mozzi'),
                     str(ROOT / 'tools/audio/render.cpp'), '-o', str(executable)], check=True)
-    mode = (['--character'] if args.character else ['--variety'] if args.variety else ['--mixed'] if args.mixed else ['--motifs'] if args.motifs else ['--session'] if args.session else ['--registers'] if args.registers else ['--songs'] if args.songs
+    mode = (['--long-songs'] if args.long_songs else ['--character'] if args.character else ['--variety'] if args.variety else ['--mixed'] if args.mixed else ['--motifs'] if args.motifs else ['--session'] if args.session else ['--registers'] if args.registers else ['--songs'] if args.songs
             else ['--variations'] if args.variations else [])
-    if (args.session or args.motifs or args.mixed or args.variety or args.character) and args.seed is not None:
+    if (args.session or args.motifs or args.mixed or args.variety or args.character or args.long_songs) and args.seed is not None:
         mode.append(str(args.seed))
     subprocess.run([str(executable), str(output)] + mode, check=True)
 
@@ -51,8 +52,8 @@ if shutil.which('ffmpeg'):
         subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
                         '-i', str(source), '-ar', '44100', '-codec:a', 'libmp3lame',
                         '-b:a', '128k', str(source.with_suffix('.mp3'))], check=True)
-    if args.session or args.motifs or args.mixed or args.variety or args.character:
-        source = output / ('ara-motif-session.mp3' if args.motifs or args.mixed or args.variety or args.character else 'ara-melody-session.mp3')
+    if args.session or args.motifs or args.mixed or args.variety or args.character or args.long_songs:
+        source = output / ('ara-motif-session.mp3' if args.motifs or args.mixed or args.variety or args.character or args.long_songs else 'ara-melody-session.mp3')
         digest = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
         destination = output / f'{source.stem}-{digest}.mp3'
         shutil.copyfile(source, destination)

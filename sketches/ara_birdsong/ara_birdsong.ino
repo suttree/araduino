@@ -58,6 +58,7 @@ void setup() {
   voice.setLivelyPhrasing(true);
   voice.setMotifRepeatPrevention(true);
   voice.setFreshSongPercent(50);
+  voice.setLongSongPercent(10);
   voice.setRegisterChoices(LOWER_REGISTER_SEMITONES, MIDDLE_REGISTER_SEMITONES,
       UPPER_REGISTER_SEMITONES, LOWER_REGISTER_WEIGHT, MIDDLE_REGISTER_WEIGHT, UPPER_REGISTER_WEIGHT);
   voice.triggerRandom();

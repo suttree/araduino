@@ -266,8 +266,53 @@ void checkFreshSongs(bool variety = false, bool character = false) {
             << (variety ? "; full familiar repertoire, no repeats within three selections" : "") << '\n';
 }
 
+void checkLongSongs() {
+  ara::BirdVoice voice(20261229);
+  voice.setMotifComposition(true);
+  voice.setCallAccents(true);
+  voice.setLivelyPhrasing(true);
+  voice.setMotifRepeatPrevention(true);
+  voice.setFreshSongPercent(50);
+  voice.setLongSongPercent(10);
+  voice.setRegisterChoices(11, 13, 15, 20, 60, 20);
+  voice.setGainPercent(430);
+  voice.setNoisyOnsets(false);
+  unsigned longer = 0, peak = 0, shortest = 100000, longest = 0;
+  for (unsigned song = 0; song < 1000; ++song) {
+    voice.triggerRandom();
+    const bool extended = voice.isLongSong();
+    const auto pitch = voice.selectedRegister();
+    unsigned ticks = 0;
+    do {
+      voice.control();
+      if (voice.selectedRegister() != pitch || voice.targetFrequencyHz() > 7000)
+        throw std::runtime_error("Long-song mix changed register or exceeded pitch limit");
+      if (extended && (voice.selectedRenditions() != 1 || (voice.busy() && voice.currentRendition() != 1)))
+        throw std::runtime_error("Long song repeated its complete melody");
+      for (unsigned sample = 0; sample < 64; ++sample) {
+        const unsigned level = std::abs(int(voice.audio()));
+        peak = std::max(peak, level);
+        if (level >= 240) throw std::runtime_error("Long-song mix reached limiter");
+      }
+      if (++ticks > 20 * 256) throw std::runtime_error("Long-song mix did not finish");
+    } while (voice.busy());
+    voice.control();
+    for (unsigned sample = 0; sample < 64; ++sample) voice.audio();
+    if (voice.audio()) throw std::runtime_error("Long-song mix did not return to silence");
+    if (extended) {
+      ++longer;
+      shortest = std::min(shortest, ticks);
+      longest = std::max(longest, ticks);
+      if (ticks < 4 * 256) throw std::runtime_error("Long song too short");
+    }
+  }
+  if (longer < 70 || longer > 130) throw std::runtime_error("Long-song selection outside expected range");
+  std::cout << "Passed 1000 songs with " << longer << " long songs, duration "
+            << shortest / 256.0 << " to " << longest / 256.0 << " seconds, peak " << peak << "/244\n";
+}
+
 void renderMelodySession(const std::string &directory, uint32_t seed, bool motifs = false,
-                         bool mixed = false, bool variety = false, bool character = false) {
+                         bool mixed = false, bool variety = false, bool character = false, bool longSongs = false) {
   ara::BirdVoice voice(seed);
   voice.setMotifComposition(motifs);
   voice.setCallAccents(character);
@@ -297,6 +342,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
     // Choose demonstration positions; ten examples do not measure a probability.
     if (variety) voice.setFreshSongPercent(song % 2 ? 100 : 0);
     else if (mixed) voice.setFreshSongPercent(song == 2 || song == 7 ? 100 : 0);
+    if (longSongs) voice.setLongSongPercent(song == 2 || song == 7 ? 100 : 0);
     voice.trigger(mixed && song == 7 ? ara::BirdVoice::TrillSong : examples[song]);
     const auto profile = voice.selectedProfile();
     const unsigned motif = voice.selectedMotif(), pitch = voice.selectedRegister();
@@ -316,7 +362,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
         if (!heldFrames) heldStart = frame - 1;
         ++heldFrames;
       }
-      if (frame - start > 12 * 16384) throw std::runtime_error("Demo song did not finish");
+      if (frame - start > (longSongs ? 20u : 12u) * 16384) throw std::runtime_error("Demo song did not finish");
     } while (voice.busy());
     if (maximumRendition > 2) throw std::runtime_error("Demo repeated a melody more than twice");
     report << song + 1 << ',' << double(start) / 16384 << ',' << double(frame - start) / 16384
@@ -324,7 +370,7 @@ void renderMelodySession(const std::string &directory, uint32_t seed, bool motif
            << ',' << seed << ',' << (heldFrames ? double(heldStart) / 16384 : -1)
            << ',' << double(heldFrames) / 16384 << ',' << voice.repeatsMelody()
            << ',' << (secondStart ? double(secondStart) / 16384 : -1) << ',' << unsigned(voice.selectedMotif())
-           << ',' << minimumHz << ',' << maximumHz << ',' << (voice.isFreshSong() ? "fresh" : "existing")
+           << ',' << minimumHz << ',' << maximumHz << ',' << (voice.isLongSong() ? "long" : voice.isFreshSong() ? "fresh" : "existing")
            << ',' << unsigned(voice.selectedAccentStyle()) << ',' << unsigned(voice.selectedPhrasing()) << '\n';
     if (song < 9) for (unsigned gap = 0; gap < 2 * 16384; ++gap) step();
   }
@@ -345,13 +391,15 @@ int main(int argc, char **argv) {
   const bool mixed = argc >= 3 && std::string(argv[2]) == "--mixed";
   const bool variety = argc >= 3 && std::string(argv[2]) == "--variety";
   const bool character = argc >= 3 && std::string(argv[2]) == "--character";
-  if (argc == 4 && !session && !motifs && !mixed && !variety && !character) return 2;
+  const bool longSongs = argc >= 3 && std::string(argv[2]) == "--long-songs";
+  if (argc == 4 && !longSongs && !session && !motifs && !mixed && !variety && !character) return 2;
+  if (longSongs) checkLongSongs();
   if (motifs || mixed || variety || character) checkMotifComposer();
   if (mixed) checkFreshSongs();
   if (variety || character) checkFreshSongs(true, character);
-  if (session || motifs || mixed || variety || character)
+  if (session || motifs || mixed || variety || character || longSongs)
     renderMelodySession(directory, argc == 4 ? std::stoul(argv[3]) : 20261124,
-                        motifs || mixed || variety || character, mixed, variety || character, character);
+                        motifs || mixed || variety || character || longSongs, mixed, variety || character || longSongs, character || longSongs, longSongs);
   else if (registers) renderRegisterPreviews(directory);
   else if (songs) renderSongPreviews(directory);
   else {

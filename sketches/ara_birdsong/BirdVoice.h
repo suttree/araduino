@@ -39,6 +39,8 @@ class BirdVoice {
   uint8_t selectedPhrasing() const { return phrasing; }
   void setFreshSongPercent(uint8_t percent) { freshSongPercent = percent > 100 ? 100 : percent; }
   bool isFreshSong() const { return freshSong; }
+  void setLongSongPercent(uint8_t percent) { longSongPercent = percent > 100 ? 100 : percent; }
+  bool isLongSong() const { return longSong; }
   void setGainPercent(uint16_t percent) {
     // Uno PWM accepts almost nine bits, wider than the oscillator's table.
     if (percent > 500) percent = 500;
@@ -53,6 +55,7 @@ class BirdVoice {
     return false;
   }
   uint8_t selectedRenditions() const {
+    if (longSong) return 1;
     // Familiar phrases already contain the cell twice. Do not replay the pair.
     if (motifComposition && mode >= Song && !freshSong) return 1;
     return freshSong && !repeatMelody ? 1 : 2;
@@ -90,7 +93,9 @@ class BirdVoice {
   uint8_t selectedRegister() const { return selectedSemitones; }
   void trigger(Profile profile) {
     if (active) return;
-    freshSong = motifComposition && freshSongPercent && pick(100) < freshSongPercent;
+    longSong = motifComposition && longSongPercent && pick(100) < longSongPercent;
+    freshSong = !longSong && motifComposition && freshSongPercent && pick(100) < freshSongPercent;
+    if (longSong) profile = Song;
     if (freshSong && profile < Song) profile = Song;
     repeatMelody = pick(5) < 3;
     if (motifComposition && profile >= Song && !freshSong) repeatMelody = false;
@@ -130,7 +135,8 @@ class BirdVoice {
     }
     mode = profile;
     if (motifComposition && profile >= Song) {
-      if (freshSong) composeFresh();
+      if (longSong) composeLong();
+      else if (freshSong) composeFresh();
       else composeMotif();
       index = second ? count : 0;
       age = 0;
@@ -364,7 +370,7 @@ class BirdVoice {
     uint8_t trillRate;
     uint8_t tailStyle;
     uint8_t accent;
-  } motif[8] = {};
+  } motif[24] = {};
   uint32_t rng, phase = 0, increment = 0, incrementTarget = 0;
   uint16_t pitchScale;
   uint16_t gainQ8 = 256;
@@ -388,6 +394,8 @@ class BirdVoice {
   uint8_t accentStyle = 0, lastAccentStyle = 255;
   uint8_t freshSongPercent = 0;
   bool freshSong = false;
+  uint8_t longSongPercent = 0;
+  bool longSong = false;
   int16_t motifRoot = 1800;
   uint8_t endingStyle = 0, phraseBreath = 55;
   uint8_t heldSyllable = 255, heldTicks = 128;
@@ -442,6 +450,30 @@ class BirdVoice {
       shapeAccent(s, i == (ornament + 1) % count);
       shapeRhythm(s, i);
     }
+  }
+  void composeLong() {
+    // Develop one original phrase over three sections, without replaying a song.
+    composeFresh();
+    const uint8_t length = count;
+    for (uint8_t section = 0; section < 3; ++section) {
+      for (uint8_t i = 0; i < length; ++i) {
+        Syllable s = motif[i];
+        if (section) {
+          const int16_t shift = section == 1 ? (i % 2 ? -90 : 140) : -70;
+          s.start += shift;
+          s.end += shift;
+          s.bend = section == 1 ? -s.bend : s.bend / 2;
+          if (!s.trill) s.ticks += section == 1 ? 8 : 16;
+          s.level = section == 2 ? 100 : s.level;
+        } else if (!s.trill && s.ticks < 40) {
+          s.ticks = 40;
+        }
+        s.tailStyle = section == 2 && i == length - 1 ? 2 : 0;
+        if (i == length - 1) s.gap = section < 2 ? 72 : 8;
+        motif[section * length + i] = s;
+      }
+    }
+    count = length * 3;
   }
   void composeMotif() {
     // A small pitch vocabulary and a rhythmic cell shared across the whole song.
