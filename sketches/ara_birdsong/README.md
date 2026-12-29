@@ -16,7 +16,7 @@ python3 tools/audio/render.py --long-songs --seed 20261229 --output output/birds
 
 A sanitizer check of 1000 songs selected 95 longer melodies, lasting 4.57 to 9.07 seconds. All songs completed, returned to silence, kept their selected register and stayed below the output limiter. Peak output was 236 PWM units. Existing familiar and fresh melody checks passed. With longer melodies disabled, the previous 22 December audition was reproduced byte for byte.
 
-The Uno build passed with 11922 bytes of flash and 1158 bytes of static RAM, leaving 890 bytes for local variables. This version has not been uploaded to Ara. The reel uses the shared firmware synthesizer and does not reproduce the physical speaker or enclosure.
+The Uno build passed with 11922 bytes of flash and 1158 bytes of static RAM, leaving 890 bytes for local variables. Firmware from commit `bd35d5e` was uploaded to Ara through `/dev/cu.usbserial-10`. avrdude verified all 11922 bytes by flash readback. Physical listening to this upload remains unconfirmed. The reel uses the shared firmware synthesizer and does not reproduce the physical speaker or enclosure.
 
 ## Singing chance reduced to 65%
 
