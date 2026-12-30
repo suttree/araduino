@@ -397,6 +397,7 @@ class BirdVoice {
   bool freshSong = false;
   uint8_t longSongPercent = 0;
   bool longSong = false;
+  uint8_t lastLongContour = 255;
   int16_t motifRoot = 1800;
   uint8_t endingStyle = 0, phraseBreath = 55;
   uint8_t heldSyllable = 255, heldTicks = 128;
@@ -453,46 +454,60 @@ class BirdVoice {
     }
   }
   void composeLong() {
-    // One continuous melody with unequal phrase lengths and a two-note recall.
+    // Compose from a shared pitch vocabulary and an opening/development/return contour.
+    static const uint16_t ratios[] ARA_FLASH = {908, 1000, 1081, 1217, 1309};
+    static const uint8_t contours[][18] ARA_FLASH = {
+      {1, 2, 1, 3, 2, 1, 0, 2, 3, 4, 2, 3, 1, 2, 0, 1, 3, 2},
+      {2, 1, 3, 2, 0, 1, 2, 4, 3, 1, 2, 3, 2, 1, 0, 2, 1, 3},
+      {1, 3, 2, 0, 1, 2, 1, 4, 3, 2, 3, 4, 1, 3, 2, 1, 0, 2},
+      {3, 2, 1, 3, 4, 2, 0, 1, 2, 4, 3, 1, 3, 2, 0, 1, 2, 1}
+    };
+    static const uint8_t rhythm[] ARA_FLASH = {2, 1, 1, 2, 3, 1, 2, 1, 1,
+                                               3, 1, 2, 2, 1, 1, 2, 1, 3};
     heldSyllable = 255;
     melodyVariant = 255;
     count = 18;
-    int16_t pitch = 1650 + pick(221);
+    uint8_t contour = pick(lastLongContour == 255 ? 4 : 3);
+    if (lastLongContour != 255 && contour >= lastLongContour) ++contour;
+    lastLongContour = contour;
+    const int16_t root = 1650 + pick(161);
+    int16_t pitches[5];
+    for (uint8_t degree = 0; degree < 5; ++degree) {
+#ifdef __AVR__
+      const uint16_t ratio = pgm_read_word(&ratios[degree]);
+#else
+      const uint16_t ratio = ratios[degree];
+#endif
+      pitches[degree] = int32_t(root) * ratio / 1000 + int16_t(pick(17)) - 8;
+    }
     const bool trills = pick(100) < 85;
     const uint8_t ornaments[3] = {uint8_t(2 + pick(2)), uint8_t(8 + pick(3)),
                                   uint8_t(15 + pick(2))};
-    const uint8_t pulse = 42 + pick(13);
+    const uint8_t pulse = 38 + pick(5);
+    const bool fallingGesture = pick(2);
     for (uint8_t i = 0; i < count; ++i) {
       Syllable &s = motif[i];
-      // Continue from the preceding note. Uneven steps avoid a fixed scale.
-      const int16_t step = int16_t(pick(451)) - 210;
-      pitch += step;
-      if (i >= 5 && i < 12) pitch += pitch < 1950 ? 70 : -35;
-      if (i >= 14) pitch -= 85;
-      if (pitch < 1400) pitch = 1480 + pick(121);
-      if (pitch > 2350) pitch = 2150 + pick(151);
-      s.start = pitch;
-      s.end = pitch + (pick(2) ? 1 : -1) * (45 + int16_t(pick(116)));
-      s.bend = (pick(2) ? 1 : -1) * (35 + int16_t(pick(86)));
+#ifdef __AVR__
+      const uint8_t degree = pgm_read_byte(&contours[contour][i]);
+      const uint8_t beats = pgm_read_byte(&rhythm[i]);
+#else
+      const uint8_t degree = contours[contour][i];
+      const uint8_t beats = rhythm[i];
+#endif
+      s.start = pitches[degree];
+      // Small shared gestures leave the melodic pitches audible between trills.
+      s.end = s.start + (fallingGesture ? -30 : 25);
+      s.bend = fallingGesture ? 40 : -35;
       s.trill = trills && (i == ornaments[0] || i == ornaments[1] || i == ornaments[2]);
       s.trillRate = 20 + pick(7);
-      s.ticks = s.trill ? 92 + pick(34) : pulse + pick(25);
-      s.gap = 4 + pick(10);
-      if (i == 4 || i == 11) s.gap = 38 + pick(18);
-      else if (pick(5) == 0) s.gap += 12 + pick(13);
-      s.level = i >= 14 ? 98 + pick(9) : 102 + pick(11);
+      s.ticks = s.trill ? 92 + pick(18) : pulse * beats;
+      s.gap = i == 4 || i == 11 ? 42 : beats == 1 ? 5 : 9;
+      s.level = i >= 14 ? 100 : beats > 1 ? 110 : 102;
       s.tailStyle = i == count - 1 ? 2 : 0;
       s.accent = 0;
-      // Recall only the opening two pitches, with new spacing, then continue.
-      if (i == 12 || i == 13) {
-        s.start = motif[i - 12].start;
-        s.end = motif[i - 12].end;
-        pitch = s.start;
-      }
       shapeAccent(s, i == 6 || i == 14);
       shapeRhythm(s, i);
     }
-    motif[count - 1].ticks += 24;
     motif[count - 1].gap = 8;
   }
   void composeMotif() {
