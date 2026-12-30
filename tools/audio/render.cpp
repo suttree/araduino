@@ -283,8 +283,15 @@ void checkLongSongs() {
     const bool extended = voice.isLongSong();
     const auto pitch = voice.selectedRegister();
     unsigned ticks = 0;
+    std::array<unsigned, 24> onsets = {};
+    unsigned notes = 0;
     do {
+      const unsigned syllable = voice.currentSyllable();
       voice.control();
+      if (extended && voice.targetLevelQ8() && !onsets.at(syllable)) {
+        onsets.at(syllable) = voice.targetFrequencyHz();
+        notes = std::max(notes, syllable + 1);
+      }
       if (voice.selectedRegister() != pitch || voice.targetFrequencyHz() > 7000)
         throw std::runtime_error("Long-song mix changed register or exceeded pitch limit");
       if (extended && (voice.selectedRenditions() != 1 || (voice.busy() && voice.currentRendition() != 1)))
@@ -300,6 +307,20 @@ void checkLongSongs() {
     for (unsigned sample = 0; sample < 64; ++sample) voice.audio();
     if (voice.audio()) throw std::runtime_error("Long-song mix did not return to silence");
     if (extended) {
+      // A transposed replay still repeats its pitch intervals. Reject any
+      // repeated five-note contour, allowing the deliberate two-note callback.
+      for (unsigned a = 0; a + 5 <= notes; ++a) {
+        if (!onsets[a]) throw std::runtime_error("Long-song check missed a note");
+        for (unsigned b = a + 5; b + 5 <= notes; ++b) {
+          bool same = true;
+          for (unsigned n = 1; n < 5; ++n) {
+            const int first = int(onsets[a + n]) - int(onsets[a + n - 1]);
+            const int second = int(onsets[b + n]) - int(onsets[b + n - 1]);
+            if (std::abs(first - second) > 40) same = false;
+          }
+          if (same) throw std::runtime_error("Long melody replayed a five-note contour");
+        }
+      }
       ++longer;
       shortest = std::min(shortest, ticks);
       longest = std::max(longest, ticks);

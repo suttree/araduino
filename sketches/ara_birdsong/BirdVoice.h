@@ -60,6 +60,7 @@ class BirdVoice {
     if (motifComposition && mode >= Song && !freshSong) return 1;
     return freshSong && !repeatMelody ? 1 : 2;
   }
+  uint8_t currentSyllable() const { return count ? index % count : 0; }
   uint8_t currentRendition() const { return count ? index / count + 1 : 0; }
   void triggerRandom() {
     if (active) return;
@@ -452,28 +453,47 @@ class BirdVoice {
     }
   }
   void composeLong() {
-    // Develop one original phrase over three sections, without replaying a song.
-    composeFresh();
-    const uint8_t length = count;
-    for (uint8_t section = 0; section < 3; ++section) {
-      for (uint8_t i = 0; i < length; ++i) {
-        Syllable s = motif[i];
-        if (section) {
-          const int16_t shift = section == 1 ? (i % 2 ? -90 : 140) : -70;
-          s.start += shift;
-          s.end += shift;
-          s.bend = section == 1 ? -s.bend : s.bend / 2;
-          if (!s.trill) s.ticks += section == 1 ? 8 : 16;
-          s.level = section == 2 ? 100 : s.level;
-        } else if (!s.trill && s.ticks < 40) {
-          s.ticks = 40;
-        }
-        s.tailStyle = section == 2 && i == length - 1 ? 2 : 0;
-        if (i == length - 1) s.gap = section < 2 ? 72 : 8;
-        motif[section * length + i] = s;
+    // One continuous melody with unequal phrase lengths and a two-note recall.
+    heldSyllable = 255;
+    melodyVariant = 255;
+    count = 24;
+    int16_t pitch = 1650 + pick(221);
+    const bool trills = pick(100) < 85;
+    const uint8_t ornaments[3] = {uint8_t(3 + pick(3)), uint8_t(10 + pick(4)),
+                                  uint8_t(20 + pick(3))};
+    const uint8_t pulse = 42 + pick(13);
+    for (uint8_t i = 0; i < count; ++i) {
+      Syllable &s = motif[i];
+      // Continue from the preceding note. Uneven steps avoid a fixed scale.
+      const int16_t step = int16_t(pick(451)) - 210;
+      pitch += step;
+      if (i >= 7 && i < 16) pitch += pitch < 1950 ? 70 : -35;
+      if (i >= 20) pitch -= 85;
+      if (pitch < 1400) pitch = 1480 + pick(121);
+      if (pitch > 2350) pitch = 2150 + pick(151);
+      s.start = pitch;
+      s.end = pitch + (pick(2) ? 1 : -1) * (45 + int16_t(pick(116)));
+      s.bend = (pick(2) ? 1 : -1) * (35 + int16_t(pick(86)));
+      s.trill = trills && (i == ornaments[0] || i == ornaments[1] || i == ornaments[2]);
+      s.trillRate = 20 + pick(7);
+      s.ticks = s.trill ? 92 + pick(34) : pulse + pick(25);
+      s.gap = 4 + pick(10);
+      if (i == 6 || i == 15) s.gap = 38 + pick(18);
+      else if (pick(5) == 0) s.gap += 12 + pick(13);
+      s.level = i >= 20 ? 98 + pick(9) : 102 + pick(11);
+      s.tailStyle = i == count - 1 ? 2 : 0;
+      s.accent = 0;
+      // Recall only the opening two pitches, with new spacing, then continue.
+      if (i == 18 || i == 19) {
+        s.start = motif[i - 18].start;
+        s.end = motif[i - 18].end;
+        pitch = s.start;
       }
+      shapeAccent(s, i == 8 || i == 17);
+      shapeRhythm(s, i);
     }
-    count = length * 3;
+    motif[count - 1].ticks += 24;
+    motif[count - 1].gap = 8;
   }
   void composeMotif() {
     // A small pitch vocabulary and a rhythmic cell shared across the whole song.

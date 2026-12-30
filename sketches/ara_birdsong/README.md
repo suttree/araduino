@@ -2,6 +2,20 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Extended melodies with less repetition, 29 December
+
+Longer songs now use a continuous 24-note melody. Each note continues from the preceding pitch, with fresh intervals, rhythm and gestures. Brief breaths divide the melody into phrases of seven, nine and eight notes. Only two notes recall the opening near the end. The melody then continues into a lower finish. Trills occur at different positions across the melody.
+
+The [49-second demo reel](../../output/birdsong-extended-melodies-20261229/ara-motif-session-8369f4340379.mp3) includes longer songs at 0:07 and 0:31, lasting 8.1 and 6.3 seconds. Two of the ten examples are longer songs for comparison. Their normal selection chance remains 10% per song. The singing schedule, gain and shorter songs retain their existing settings.
+
+```sh
+python3 tools/audio/render.py --long-songs --seed 2026122902 --output output/birdsong-extended-melodies-20261229
+```
+
+A sanitizer check of 1000 songs selected 88 longer melodies, lasting 5.77 to 9.51 seconds. The check rejects repeated five-note pitch contours, including transposed copies. It passes with this composer and rejects the preceding composer. Completion, silence, register, pitch and output checks passed, with a peak of 236 PWM units. Existing familiar and fresh song checks passed. The previous 22 December audition still reproduces byte for byte with longer songs disabled.
+
+The Uno build passed with 12572 bytes of flash and 1158 bytes of static RAM, leaving 890 bytes for local variables. This revision has not been uploaded to Ara.
+
 ## Occasional longer melody test, 29 December
 
 Each song has a 10% chance of using a longer melody. The longer melody develops a generated phrase over three sections. The middle section changes alternating pitches and reverses the bends. The final section settles lower, with longer notes and a quieter finish. Short breaths separate the sections. Trills and the current voice remain in use.
