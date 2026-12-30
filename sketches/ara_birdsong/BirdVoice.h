@@ -371,7 +371,7 @@ class BirdVoice {
     uint8_t trillRate;
     uint8_t tailStyle;
     uint8_t accent;
-  } motif[24] = {};
+  } motif[18] = {};
   uint32_t rng, phase = 0, increment = 0, incrementTarget = 0;
   uint16_t pitchScale;
   uint16_t gainQ8 = 256;
@@ -456,19 +456,19 @@ class BirdVoice {
     // One continuous melody with unequal phrase lengths and a two-note recall.
     heldSyllable = 255;
     melodyVariant = 255;
-    count = 24;
+    count = 18;
     int16_t pitch = 1650 + pick(221);
     const bool trills = pick(100) < 85;
-    const uint8_t ornaments[3] = {uint8_t(3 + pick(3)), uint8_t(10 + pick(4)),
-                                  uint8_t(20 + pick(3))};
+    const uint8_t ornaments[3] = {uint8_t(2 + pick(2)), uint8_t(8 + pick(3)),
+                                  uint8_t(15 + pick(2))};
     const uint8_t pulse = 42 + pick(13);
     for (uint8_t i = 0; i < count; ++i) {
       Syllable &s = motif[i];
       // Continue from the preceding note. Uneven steps avoid a fixed scale.
       const int16_t step = int16_t(pick(451)) - 210;
       pitch += step;
-      if (i >= 7 && i < 16) pitch += pitch < 1950 ? 70 : -35;
-      if (i >= 20) pitch -= 85;
+      if (i >= 5 && i < 12) pitch += pitch < 1950 ? 70 : -35;
+      if (i >= 14) pitch -= 85;
       if (pitch < 1400) pitch = 1480 + pick(121);
       if (pitch > 2350) pitch = 2150 + pick(151);
       s.start = pitch;
@@ -478,18 +478,18 @@ class BirdVoice {
       s.trillRate = 20 + pick(7);
       s.ticks = s.trill ? 92 + pick(34) : pulse + pick(25);
       s.gap = 4 + pick(10);
-      if (i == 6 || i == 15) s.gap = 38 + pick(18);
+      if (i == 4 || i == 11) s.gap = 38 + pick(18);
       else if (pick(5) == 0) s.gap += 12 + pick(13);
-      s.level = i >= 20 ? 98 + pick(9) : 102 + pick(11);
+      s.level = i >= 14 ? 98 + pick(9) : 102 + pick(11);
       s.tailStyle = i == count - 1 ? 2 : 0;
       s.accent = 0;
       // Recall only the opening two pitches, with new spacing, then continue.
-      if (i == 18 || i == 19) {
-        s.start = motif[i - 18].start;
-        s.end = motif[i - 18].end;
+      if (i == 12 || i == 13) {
+        s.start = motif[i - 12].start;
+        s.end = motif[i - 12].end;
         pitch = s.start;
       }
-      shapeAccent(s, i == 8 || i == 17);
+      shapeAccent(s, i == 6 || i == 14);
       shapeRhythm(s, i);
     }
     motif[count - 1].ticks += 24;

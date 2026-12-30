@@ -2,6 +2,20 @@
 
 This sketch experiments with shaped whistles and repeated calls on the existing Uno hardware. The working sketch at `../araduino/araduino.ino` remains separate.
 
+## Shorter extended melodies, 18 notes
+
+Extended melodies now contain 18 notes, previously 24. Breaths divide the melody into phrases of five, seven and six notes. The two-note callback moves to notes 13 and 14, followed by four closing notes. Trills and accents move to fit the shorter melody. The 10% selection chance, shorter songs, gain and singing schedule retain their existing settings.
+
+The [46-second demo reel](../../output/birdsong-18-notes-20261229/ara-motif-session-6b89ad4faa82.mp3) includes extended melodies at 0:07 and 0:30, lasting 6.18 and 4.89 seconds.
+
+```sh
+python3 tools/audio/render.py --long-songs --seed 2026122902 --output output/birdsong-18-notes-20261229
+```
+
+The sanitizer check of 1000 songs selected 107 extended melodies, each with exactly 18 notes, lasting 4.53 to 7.09 seconds. The repeated-contour, completion, silence, register, pitch and output checks passed, with a peak of 236 PWM units. Existing engine checks also passed.
+
+The Uno build passed with 12568 bytes of flash and 1080 bytes of static RAM, leaving 968 bytes for local variables. This version was uploaded to Ara through `/dev/cu.usbserial-10`. avrdude verified all 12568 bytes by flash readback. Physical listening to this upload remains unconfirmed.
+
 ## Extended melodies with less repetition, 29 December
 
 Longer songs now use a continuous 24-note melody. Each note continues from the preceding pitch, with fresh intervals, rhythm and gestures. Brief breaths divide the melody into phrases of seven, nine and eight notes. Only two notes recall the opening near the end. The melody then continues into a lower finish. Trills occur at different positions across the melody.

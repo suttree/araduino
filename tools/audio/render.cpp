@@ -283,7 +283,7 @@ void checkLongSongs() {
     const bool extended = voice.isLongSong();
     const auto pitch = voice.selectedRegister();
     unsigned ticks = 0;
-    std::array<unsigned, 24> onsets = {};
+    std::array<unsigned, 18> onsets = {};
     unsigned notes = 0;
     do {
       const unsigned syllable = voice.currentSyllable();
@@ -307,6 +307,7 @@ void checkLongSongs() {
     for (unsigned sample = 0; sample < 64; ++sample) voice.audio();
     if (voice.audio()) throw std::runtime_error("Long-song mix did not return to silence");
     if (extended) {
+      if (notes != 18) throw std::runtime_error("Extended melody must contain 18 notes");
       // A transposed replay still repeats its pitch intervals. Reject any
       // repeated five-note contour, allowing the deliberate two-note callback.
       for (unsigned a = 0; a + 5 <= notes; ++a) {
@@ -324,7 +325,7 @@ void checkLongSongs() {
       ++longer;
       shortest = std::min(shortest, ticks);
       longest = std::max(longest, ticks);
-      if (ticks < 4 * 256) throw std::runtime_error("Long song too short");
+      if (ticks < 3 * 256) throw std::runtime_error("Long song too short");
     }
   }
   if (longer < 70 || longer > 130) throw std::runtime_error("Long-song selection outside expected range");
